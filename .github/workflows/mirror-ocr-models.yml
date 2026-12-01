@@ -28,10 +28,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out && cd out
-          fetch() { # file sha256
-            local f=$1 want=$2
+          fetch() { # file sha256 name-on-hugging-face (pinned revision)
+            local f=$1 want=$2 hf=$3
             for url in \
-              "https://huggingface.co/robertknight/ocrs/resolve/main/$f" \
+              "https://huggingface.co/robertknight/ocrs/resolve/df0edd170279ab971b53e094c627255a87e1a503/$hf" \
               "https://ocrs-models.s3-accelerate.amazonaws.com/$f" \
               "https://ocrs-models.s3.amazonaws.com/$f"; do
               if curl -sSfL --retry 3 -o "$f.part" "$url"; then
@@ -45,8 +45,8 @@ jobs:
             done
             echo "::error::$f: no source gave the pinned file"; return 1
           }
-          fetch text-detection.rten   f15cfb56bd02c4bf478a20343986504a1f01e1665c2b3a0ad66340f054b1b5ca
-          fetch text-recognition.rten e484866d4cce403175bd8d00b128feb08ab42e208de30e42cd9889d8f1735a6e
+          fetch text-detection.rten   f15cfb56bd02c4bf478a20343986504a1f01e1665c2b3a0ad66340f054b1b5ca text-detection-ssfbcj81.rten
+          fetch text-recognition.rten e484866d4cce403175bd8d00b128feb08ab42e208de30e42cd9889d8f1735a6e text-rec-checkpoint-s52qdbqt.rten
           fetch_licence() {
             curl -sSfL --retry 3 -o CC-BY-SA-4.0.txt https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt
             echo "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5  CC-BY-SA-4.0.txt" | sha256sum -c -
@@ -65,7 +65,7 @@ jobs:
           cd out
           notes='OCR models used by BoldPDF Scan & OCR, mirrored unmodified so builds do not depend on the upstream bucket.
 
-          - text-detection.rten, text-recognition.rten: Ocrs models by Robert Knight (https://github.com/robertknight/ocrs-models; model card https://huggingface.co/robertknight/ocrs), trained on HierText.
+          - text-detection.rten, text-recognition.rten: Ocrs models by Robert Knight (https://github.com/robertknight/ocrs-models; model card https://huggingface.co/robertknight/ocrs, where they are text-detection-ssfbcj81.rten and text-rec-checkpoint-s52qdbqt.rten), trained on HierText.
           - Licence: CC-BY-SA-4.0 (CC-BY-SA-4.0.txt). Hashes: SHA256SUMS (match the pins in ATTRIBUTION.toml).
 
           Not a BoldPDF release.'
