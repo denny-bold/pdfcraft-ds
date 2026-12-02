@@ -35,6 +35,11 @@ It renames the app identity (`ai.storyteller.pdfcraft` → `nyc.boldmechanical.b
 Windows installer GUIDs to BoldPDF's own, renames "PdfCraft" → "BoldPDF" in Rust string literals,
 and fixes the packaging metadata and the Windows install folder (`ArtCraft` → `BMCE`).
 
+Deliberately left as upstream's, because the framework checks them: the MCP server's machine
+name (`pdfcraft`; its title says BoldPDF), the nightly package id `ai.storyteller.pdfcraft.nightly`
+(craft-nightly derives it; BoldPDF publishes no nightlies), and the `sRGB (PdfCraft)` description
+inside craft-cms's colour profile.
+
 ## 3. Hand edits to re-check after each merge
 
 Search for `ArtCraft`, `discord`, `getartcraft`, `storytold/pdfcraft` and `suite::PDFCRAFT`:
