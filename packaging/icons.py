@@ -7,6 +7,7 @@ The logo is placed on a white rounded tile. Outputs, all in assets/app-icon/:
   pdfcraft.ico                        Windows, 16-256 px
   pdfcraft.icns                       macOS, 16-1024 px
   hicolor/<n>x<n>/apps/<id>.png       Linux, 16-512 px; hicolor/scalable/apps/<id>.svg
+  pdfcraft-nightly{.png,-1024.png,.ico,.icns}  nightly builds: the same logo on a dark tile
 File names stay as upstream's so build scripts and packaging need no change.
 The Windows PDF *document* icon (pdfcraft-document.*) is left alone.
 
@@ -28,16 +29,20 @@ APP_ID = "nyc.boldmechanical.boldpdf"
 SS = 4  # supersampling for the tile's rounded corners
 
 
-def tile(size: int) -> Image.Image:
+STABLE = ((255, 255, 255, 255), (200, 204, 210, 255))  # tile face, hairline edge
+NIGHTLY = ((24, 30, 40, 255), (70, 80, 96, 255))
+
+
+def tile(size: int, colours=STABLE) -> Image.Image:
     """A full-bleed rounded tile (rx = 112/512 of the side, like upstream) with the logo centred."""
     big = size * SS
     canvas = Image.new("RGBA", (big, big), (0, 0, 0, 0))
     mask = Image.new("L", (big, big), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, big - 1, big - 1), radius=round(big * 112 / 512), fill=255)
-    face = Image.new("RGBA", (big, big), (255, 255, 255, 255))
+    face = Image.new("RGBA", (big, big), colours[0])
     # A hairline edge so the white tile still reads on white backgrounds.
     ImageDraw.Draw(face).rounded_rectangle(
-        (0, 0, big - 1, big - 1), radius=round(big * 112 / 512), outline=(200, 204, 210, 255), width=max(SS, big // 128)
+        (0, 0, big - 1, big - 1), radius=round(big * 112 / 512), outline=colours[1], width=max(SS, big // 128)
     )
     logo = Image.open(LOGO).convert("RGBA")
     logo = logo.crop(logo.getbbox())
@@ -49,11 +54,11 @@ def tile(size: int) -> Image.Image:
     return canvas.resize((size, size), Image.LANCZOS)
 
 
-def mac(size: int) -> Image.Image:
+def mac(size: int, colours=STABLE) -> Image.Image:
     """Apple's grid: an 824/1024 body centred on a transparent canvas."""
     body = round(size * 824 / 1024)
     c = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    c.alpha_composite(tile(body), ((size - body) // 2, (size - body) // 2))
+    c.alpha_composite(tile(body, colours), ((size - body) // 2, (size - body) // 2))
     return c
 
 
@@ -71,10 +76,10 @@ def svg(size: int) -> str:
     )
 
 
-def ico(path: pathlib.Path) -> None:
+def ico(path: pathlib.Path, colours=STABLE) -> None:
     import struct
 
-    blobs = [png_bytes(tile(s)) for s in (16, 20, 24, 32, 40, 48, 64, 128, 256)]
+    blobs = [png_bytes(tile(s, colours)) for s in (16, 20, 24, 32, 40, 48, 64, 128, 256)]
     head = struct.pack("<HHH", 0, 1, len(blobs))
     entries, data, offset = b"", b"", 6 + 16 * len(blobs)
     for b in blobs:
@@ -97,7 +102,13 @@ def main() -> None:
     d.mkdir(parents=True, exist_ok=True)
     (d / f"{APP_ID}.svg").write_text(svg(512))
     ico(OUT / "pdfcraft.ico")
-    mac(1024).save(OUT / "pdfcraft.icns", sizes=[(16, 16), (32, 32), (64, 64), (128, 128), (256, 256), (512, 512), (1024, 1024)])
+    sizes = [(16, 16), (32, 32), (64, 64), (128, 128), (256, 256), (512, 512), (1024, 1024)]
+    mac(1024).save(OUT / "pdfcraft.icns", sizes=sizes)
+    # Nightly: same logo, dark tile, so the two installs are told apart at a glance.
+    (OUT / "pdfcraft-nightly.png").write_bytes(png_bytes(tile(256, NIGHTLY)))
+    (OUT / "pdfcraft-nightly-1024.png").write_bytes(png_bytes(mac(1024, NIGHTLY)))
+    ico(OUT / "pdfcraft-nightly.ico", NIGHTLY)
+    mac(1024, NIGHTLY).save(OUT / "pdfcraft-nightly.icns", sizes=sizes)
     print(f"icons written to {OUT}")
 
 
