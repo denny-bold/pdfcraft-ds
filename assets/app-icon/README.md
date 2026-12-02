@@ -28,3 +28,4 @@ upstream PdfCraft so the build and packaging scripts need no change.
 | `pdfcraft-document.svg` / `.ico` | Windows PDF file icon (Lucide outline, unchanged from upstream; LICENSE-document.txt) |
 | `hicolor/<n>x<n>/apps/nyc.boldmechanical.boldpdf.png` | Linux hicolor theme, 16–512 px; the 256 px one is the runtime icon on Windows and Linux and the About-dialog mark |
 | `hicolor/scalable/apps/nyc.boldmechanical.boldpdf.svg` | Linux scalable icon (copy of the master) |
+| `pdfcraft-nightly.png` / `-1024.png` / `.ico` / `.icns` | nightly builds: the same logo on a dark tile (`nightly-provenance.json`) |

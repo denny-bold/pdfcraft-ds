@@ -1,0 +1,75 @@
+# Mirror the OCR models (Scan & OCR) into this repository's own release, so packaging no longer
+# depends on the upstream S3 bucket (it started answering 403 in Dec 2026).
+#
+# Each file is fetched from the first source that answers and is accepted only if its SHA-256
+# matches the pin in ATTRIBUTION.toml (the ONNX pair upstream PdfCraft switched to). The release is a pre-release on purpose: the app's update
+# checker reads releases/latest, which skips pre-releases, so this can never look like a BoldPDF
+# update.
+name: Mirror OCR models
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  TAG: ocr-models-v1
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch and verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out && cd out
+          fetch() { # file sha256 name-on-hugging-face (pinned revision)
+            local f=$1 want=$2 hf=$3
+            for url in \
+              "https://huggingface.co/robertknight/ocrs/resolve/df0edd170279ab971b53e094c627255a87e1a503/$hf" \
+              "https://ocrs-models.s3-accelerate.amazonaws.com/$f" \
+              "https://ocrs-models.s3.amazonaws.com/$f"; do
+              if curl -sSfL --retry 3 -o "$f.part" "$url"; then
+                got=$(sha256sum "$f.part" | cut -d' ' -f1)
+                if [ "$got" = "$want" ]; then mv "$f.part" "$f"; echo "ok  $f  from $url"; return 0; fi
+                echo "::warning::$f from $url: SHA-256 $got, expected $want; skipped"
+              else
+                echo "::warning::$f: $url did not answer"
+              fi
+              rm -f "$f.part"
+            done
+            echo "::error::$f: no source gave the pinned file"; return 1
+          }
+          fetch text-detection.onnx   a917b23dbd9524b465df7e922641b3ff2981623df4ded5a0234004ef2fee7cfe text-detection-ssfbcj81.onnx
+          fetch text-recognition.onnx 86c145c2edb96c8caed5b1ebb8f44d706408922211451c309c625157dd6061c5 text-rec-checkpoint-s52qdbqt.onnx
+          fetch_licence() {
+            curl -sSfL --retry 3 -o CC-BY-SA-4.0.txt https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt
+            echo "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5  CC-BY-SA-4.0.txt" | sha256sum -c -
+          }
+          fetch_licence
+          sha256sum -- *.onnx CC-BY-SA-4.0.txt > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Publish release assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cd out
+          notes='OCR models used by BoldPDF Scan & OCR, mirrored unmodified so builds do not depend on the upstream bucket.
+
+          - text-detection.onnx, text-recognition.onnx: Ocrs models (ONNX) by Robert Knight (https://github.com/robertknight/ocrs-models; model card https://huggingface.co/robertknight/ocrs, where they are text-detection-ssfbcj81.onnx and text-rec-checkpoint-s52qdbqt.onnx), trained on HierText.
+          - Licence: CC-BY-SA-4.0 (CC-BY-SA-4.0.txt). Hashes: SHA256SUMS (match the pins in ATTRIBUTION.toml).
+
+          Not a BoldPDF release.'
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" ./*.onnx CC-BY-SA-4.0.txt SHA256SUMS --clobber
+          else
+            gh release create "$TAG" ./*.onnx CC-BY-SA-4.0.txt SHA256SUMS \
+              --title "OCR models (mirror)" --notes "$notes" --prerelease --latest=false --target "$GITHUB_SHA"
+          fi
+          gh release view "$TAG" --json assets --jq '.assets[] | "\(.name)  \(.size)"'
