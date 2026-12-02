@@ -49,8 +49,13 @@ COPYRIGHT = (
 SKIP_DIRS = ("vendor/", "parity/", "contributors/", "docs/", "plan/", "fuzz-out/", "target/")
 SKIP_FILES = {"ROADMAP.md", "Cargo.lock", "packaging/rebrand/rebrand.py", "packaging/rebrand/README.md"}
 
-# Rust literals that must keep "PdfCraft": the plain-text upstream credit.
-PROTECT = ["Based on PdfCraft", "PdfCraft by the ArtCraft", "PdfCraft contributors"]
+# Rust literals that must keep "PdfCraft": the plain-text upstream credit, and the sRGB profile
+# description baked into craft-cms (preflight's byte-for-byte test fixture).
+PROTECT = ["Based on PdfCraft", "PdfCraft by the ArtCraft", "PdfCraft contributors", "sRGB (PdfCraft)"]
+
+# Kept as upstream's: craft-nightly derives the nightly package id from the app id itself and the
+# app checks they match. BoldPDF publishes no nightlies (those workflows run only upstream).
+APP_ID_KEEP = "ai.storyteller.pdfcraft.nightly"
 
 
 def tracked() -> list[str]:
@@ -187,7 +192,7 @@ def main() -> int:
 
     # 1a. file names
     for f in tracked():
-        if APP_ID_OLD in f:
+        if APP_ID_OLD in f and APP_ID_KEEP not in f:
             dst = f.replace(APP_ID_OLD, APP_ID_NEW)
             changes.append(f"rename {f} -> {dst}")
             if not check:
@@ -200,7 +205,7 @@ def main() -> int:
         if s is None:
             continue
         o = s
-        s = s.replace(APP_ID_OLD, APP_ID_NEW)  # 1b
+        s = s.replace(APP_ID_KEEP, "\x00NIGHTLY\x00").replace(APP_ID_OLD, APP_ID_NEW).replace("\x00NIGHTLY\x00", APP_ID_KEEP)  # 1b
         for a, b in GUIDS.items():  # 2
             s = s.replace(a, b).replace(a.lower(), b.lower())
         if f.endswith(".rs") and f.startswith(("crates/", "apps/", "xtask/")):  # 3

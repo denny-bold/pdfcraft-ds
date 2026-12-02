@@ -17,7 +17,7 @@ from nightly_paths import OwnedBuildRoot
 
 MAX_TEMPLATE_BYTES = 256 * 1024
 
-IDENTIFIER = "nyc.boldmechanical.boldpdf.nightly"
+IDENTIFIER = "ai.storyteller.pdfcraft.nightly"
 ASSOCIATIONS = ("CFBundleDocumentTypes", "CFBundleURLTypes", "UTExportedTypeDeclarations", "UTImportedTypeDeclarations")
 VERSION = re.compile(r"([0-9]+\.[0-9]+\.[0-9]+)-nightly\.([0-9]{8})\.[0-9]+\.[0-9]+\.g([0-9a-f]{12})\Z")
 

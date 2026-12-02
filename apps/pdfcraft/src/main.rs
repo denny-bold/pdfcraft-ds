@@ -59,7 +59,7 @@ mod windows_manifest;
 
 /// Freedesktop app id: the `.desktop` file name and the hicolor icon name.
 const APP_ID: &str = "nyc.boldmechanical.boldpdf";
-const NIGHTLY_APP_ID: &str = "nyc.boldmechanical.boldpdf.nightly";
+const NIGHTLY_APP_ID: &str = "ai.storyteller.pdfcraft.nightly";
 
 /// The app icon (assets/app-icon/README.md). macOS gets the version on Apple's icon grid, with a
 /// transparent margin; Windows and Linux get the full-bleed tile.

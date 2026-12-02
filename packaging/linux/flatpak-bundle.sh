@@ -70,14 +70,14 @@ case "${1-}" in
   # plain version query answers without touching any profile.
   --launch-profile | --version | -V) exec /app/libexec/pdfcraft "$@" ;;
 esac
-profile_base="${XDG_DATA_HOME:-${HOME:?HOME is required}/.var/app/nyc.boldmechanical.boldpdf.nightly/data}"
+profile_base="${XDG_DATA_HOME:-${HOME:?HOME is required}/.var/app/ai.storyteller.pdfcraft.nightly/data}"
 exec /app/libexec/pdfcraft \
   --launch-profile nightly-v1 --profile-root "$profile_base/pdfcraft-nightly" -- "$@"
 WRAPPER
   chmod 755 "$WORK/stage/bin/pdfcraft"
   sed -e "s|^Icon=$APP_ID$|Icon=$FLATPAK_ID|" \
       -e "s|^Name=BoldPDF$|Name=BoldPDF Nightly|" \
-      -e 's|^StartupWMClass=.*|StartupWMClass=nyc.boldmechanical.boldpdf.nightly|' \
+      -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.pdfcraft.nightly|' \
       -e '/^MimeType=/d' \
       "$WORK/stage/share/applications/$APP_ID.desktop" >"$WORK/stage/share/applications/$FLATPAK_ID.desktop"
   rm -f "$WORK/stage/share/applications/$APP_ID.desktop"

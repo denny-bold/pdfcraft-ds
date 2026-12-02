@@ -19,7 +19,7 @@ function Get-NightlyArchiveSpec([string] $Version, [string] $Arch) {
     UnsignedArchive = "pdfcraft-$Version-windows-x86_64-nightly.unsigned.zip"
     Executables = @('pdfcraft.exe')
     Channel = 'nightly-v1'
-    AppId = 'nyc.boldmechanical.boldpdf.nightly-v1'
+    AppId = 'ai.storyteller.pdfcraft.nightly-v1'
   }
 }
 

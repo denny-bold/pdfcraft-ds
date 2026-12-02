@@ -41,7 +41,7 @@ class NightlyMetadata(unittest.TestCase):
         for key in POLICY.ASSOCIATIONS:
             self.assertNotIn(key, rendered)
         self.assertNotEqual(rendered["CFBundleIdentifier"], stable["CFBundleIdentifier"])
-        self.assertEqual(rendered["CFBundleIdentifier"], "nyc.boldmechanical.boldpdf.nightly")
+        self.assertEqual(rendered["CFBundleIdentifier"], "ai.storyteller.pdfcraft.nightly")
         self.assertEqual(rendered["CFBundleExecutable"], "BoldPDF")
         self.assertEqual(rendered["BoldPDFVersion"], VERSION)
         self.assertEqual(rendered["BoldPDFBuildCommit"], COMMIT)
