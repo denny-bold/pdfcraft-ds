@@ -64,6 +64,7 @@ git grep -n -i -E "artcraft|discord|getartcraft|storytold/pdfcraft" -- ':!vendor
 | `assets/app-icon/` | `python3 packaging/icons.py` after upstream touches the icons, then update their hashes. |
 | `.github/workflows/notify-services.yml` | Deleted. It reports releases to upstream's services. |
 | `README.md`, `NOTICE`, `AGENTS.md` (`## This repository`) | Keep BoldPDF's text. |
+| `LICENSES.toml` | After changing `LICENSE-MIT`, `NOTICE` or the two BMCE trademark notices, re-read them and update their `sha256` (`cargo xtask license-check`). |
 
 ## 4. Check
 
