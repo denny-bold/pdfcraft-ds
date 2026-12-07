@@ -1496,15 +1496,26 @@ usage = "Showcase PDF (cargo xtask demo-pdf)"
 sha256 = "acd98e64795781b2058f07b18475e0ecee2a0fe2b42a49e2f9e37d0d6bf66ce6"
 
 [[asset]]
-path = "docs/brand/bold-logo.png"
-title = "BOLD logo"
+path = "docs/brand/bold-logo-full.png"
+title = "BOLD Mechanical & Controls Ent. logo"
 author = "Bold Mechanical & Controls Enterprise, Inc."
-source = "BMCE's own logo (provided by the owner, 2026-12-01)"
+source = "https://boldmech.com/media/1782352246762-copy-of-bold-mechanical_denny.png (provided by the owner, 2026-12-07), scaled to 2400 px wide"
 licence = "LicenseRef-BMCE-Trademark"
 licence_file = "docs/brand/LICENSE-brand.txt"
 kind = "logo"
-usage = "Source of the BoldPDF app icon (packaging/icons.py), the in-app mark and the README header. BMCE trademark, not open source."
-sha256 = "a9dc225343572bc7d9dcb8790c9f88b2aef69f832796127eeb0ac22b7e67d3e7"
+usage = "README header; source of the square mark docs/brand/bold-logo.png. BMCE trademark, not open source."
+sha256 = "1af01af0196990a0bbd157c48f7cb00c5938002d0343564d78563160f602a4ef"
+
+[[asset]]
+path = "docs/brand/bold-logo.png"
+title = "BOLD logo, square mark"
+author = "Bold Mechanical & Controls Enterprise, Inc."
+source = "The BOLD lettering of docs/brand/bold-logo-full.png, narrowed to the proportions of BMCE's own square logo file (2026-12-07)"
+licence = "LicenseRef-BMCE-Trademark"
+licence_file = "docs/brand/LICENSE-brand.txt"
+kind = "logo"
+usage = "Source of the BoldPDF app icon (packaging/icons.py). BMCE trademark, not open source."
+sha256 = "5c13c9f0b5ae2fb18ded1e9d492b76e299dc9f017476cf996c6f4038b53387c8"
 
 [[asset]]
 path = "assets/app-icon/pdfcraft.svg"
@@ -1515,7 +1526,7 @@ licence = "LicenseRef-BMCE-Trademark"
 licence_file = "assets/app-icon/LICENSE.txt"
 kind = "icon"
 usage = "Master artwork; every other app-icon file is rendered from it (packaging/icons.py)"
-sha256 = "d5b6d2d59ca7892d775060fae0f132226795950bd0f50f87bd9acbf12ca0f7c7"
+sha256 = "17019fc87425619930da98ec59bbf5bca34885a73e113a57fadc84c761a04ee7"
 
 [[asset]]
 path = "assets/app-icon/pdfcraft-small.svg"
@@ -1526,7 +1537,7 @@ licence = "LicenseRef-BMCE-Trademark"
 licence_file = "assets/app-icon/LICENSE.txt"
 kind = "icon"
 usage = "README header and assets/app-icon/README.md"
-sha256 = "ee26f28b24be947613dae8f3bd12656363833540881e38307fbe7c07d776efb6"
+sha256 = "a31ff35ed11ded0fa6587cf74a45ca082a7ecd46968c3ce0cdb81dcf1627dfd5"
 
 [[asset]]
 path = "assets/app-icon/pdfcraft-1024.png"
@@ -1537,7 +1548,7 @@ licence = "LicenseRef-BMCE-Trademark"
 licence_file = "assets/app-icon/LICENSE.txt"
 kind = "icon"
 usage = "Runtime window/Dock icon on macOS (apps/pdfcraft/src/main.rs)"
-sha256 = "38baed057596c7809af3d51846d72ed086ef854f749f0c7dc37041943c65b94c"
+sha256 = "88d5a85c135ffe37917fe3842b9f2c36158f282da16b828b6f358d74bb776862"
 
 [[asset]]
 path = "assets/app-icon/pdfcraft.icns"
@@ -1548,7 +1559,7 @@ licence = "LicenseRef-BMCE-Trademark"
 licence_file = "assets/app-icon/LICENSE.txt"
 kind = "icon"
 usage = "macOS app bundle icon"
-sha256 = "2ffef1460d077d2fe8f6c48d46b36e1730e9bd5d70075777057c0a183fbc2e01"
+sha256 = "edd2fa0a11f9beac4e7d47482f2ef52e6acf6ecd418b0a9c2e7ffca7b0f2da04"
 
 [[asset]]
 path = "assets/app-icon/pdfcraft.ico"
@@ -1559,7 +1570,7 @@ licence = "LicenseRef-BMCE-Trademark"
 licence_file = "assets/app-icon/LICENSE.txt"
 kind = "icon"
 usage = "Embedded in pdfcraft.exe by apps/pdfcraft/build.rs (Explorer, taskbar, Start menu, Alt-Tab)"
-sha256 = "da793318a07d04491667bd8ce0c5f950e55c24e74b146dd6afa69f1e2693893f"
+sha256 = "2fc308f6f187de0f885ba4cd5be5510f6ba5678c33aadaf856b3555eee2a681a"
 
 [[asset]]
 path = "assets/app-icon/pdfcraft-nightly-1024.png"
@@ -1570,7 +1581,7 @@ licence = "LicenseRef-BMCE-Trademark"
 licence_file = "assets/app-icon/LICENSE.txt"
 kind = "icon"
 usage = "Runtime window/Dock icon for PdfCraft Nightly on macOS (apps/pdfcraft/src/main.rs)"
-sha256 = "1be7148bd4e8cc83db54d7009e0bad4e40cf785c28c8223c627d32c7eab15895"
+sha256 = "e14c9978d2b7b47b5a15e1c172c4a17ab59a96e6a7ef187d3b2a020f8990be97"
 
 [[asset]]
 path = "assets/app-icon/pdfcraft-nightly.icns"
@@ -1581,7 +1592,7 @@ licence = "LicenseRef-BMCE-Trademark"
 licence_file = "assets/app-icon/LICENSE.txt"
 kind = "icon"
 usage = "macOS PdfCraft Nightly app bundle icon (packaging/macos/nightly.sh)"
-sha256 = "45833f74060cdb9d4a9a50a287a9f765d5c5d0a17a8bcb16bf8ad3e3a049c6fe"
+sha256 = "dfd78d50c1518a8724fc0142b6b043929ed74da8c99cc0b566b3ed60241eb4cf"
 
 [[asset]]
 path = "assets/app-icon/pdfcraft-nightly.ico"
@@ -1592,7 +1603,7 @@ licence = "LicenseRef-BMCE-Trademark"
 licence_file = "assets/app-icon/LICENSE.txt"
 kind = "icon"
 usage = "Embedded in Nightly pdfcraft.exe by apps/pdfcraft/build.rs"
-sha256 = "7ed69ddb94276d2f9598a0b04cf17e661d6b00dc8847c31d0ab9a3b70a29c2a3"
+sha256 = "bb31455f17775e8c425f90efe660d03c049989d5df6f51033b33d41ccc30536e"
 
 [[asset]]
 path = "assets/app-icon/pdfcraft-nightly.png"
@@ -1603,7 +1614,7 @@ licence = "LicenseRef-BMCE-Trademark"
 licence_file = "assets/app-icon/LICENSE.txt"
 kind = "icon"
 usage = "Runtime window icon and Linux/AppImage/Flatpak icon for PdfCraft Nightly"
-sha256 = "8b7ccdd790be914a1da2fdcb1303d25025d90b81bdfdd44f7110d18f67e4e617"
+sha256 = "dc92e2f082e164695a7baad72123a5eb67bd4258c8219400b37fd883defe052f"
 
 [[asset]]
 path = "assets/app-icon/pdfcraft-document.svg"
@@ -1636,7 +1647,7 @@ licence = "LicenseRef-BMCE-Trademark"
 licence_file = "assets/app-icon/LICENSE.txt"
 kind = "icon"
 usage = "Linux hicolor theme icon (packaging/linux/nyc.boldmechanical.boldpdf.desktop)"
-sha256 = "d7f165eaa7e0b182a82effb28dfbfd138cde0948b8160638c7279f67bdb6d9b2"
+sha256 = "631e05196945d2b18d5c57c5e35f851fba637e8bc63b843b7d755aacf3f13394"
 
 [[asset]]
 path = "assets/app-icon/hicolor/24x24/apps/nyc.boldmechanical.boldpdf.png"
@@ -1647,7 +1658,7 @@ licence = "LicenseRef-BMCE-Trademark"
 licence_file = "assets/app-icon/LICENSE.txt"
 kind = "icon"
 usage = "Linux hicolor theme icon (packaging/linux/nyc.boldmechanical.boldpdf.desktop)"
-sha256 = "cb6e370cf8fc92d1d9b3d6c90d85226f3448941d100f4119c688675adff46481"
+sha256 = "3762eb226b20d2f5ee8f62afb9e8cb541cd9f3255d2b50321b1c823f9845a3f3"
 
 [[asset]]
 path = "assets/app-icon/hicolor/32x32/apps/nyc.boldmechanical.boldpdf.png"
@@ -1658,7 +1669,7 @@ licence = "LicenseRef-BMCE-Trademark"
 licence_file = "assets/app-icon/LICENSE.txt"
 kind = "icon"
 usage = "Linux hicolor theme icon (packaging/linux/nyc.boldmechanical.boldpdf.desktop)"
-sha256 = "01651d1d473f39f8c69f3b3ca4db3d45bd86abf8a8e2cb80ecc5b8e745f895d2"
+sha256 = "b3bd7e21e1ada20965c3c0a11ea05cc7365437a6cb2edcea1fead3d0c8385498"
 
 [[asset]]
 path = "assets/app-icon/hicolor/48x48/apps/nyc.boldmechanical.boldpdf.png"
@@ -1669,7 +1680,7 @@ licence = "LicenseRef-BMCE-Trademark"
 licence_file = "assets/app-icon/LICENSE.txt"
 kind = "icon"
 usage = "Linux hicolor theme icon (packaging/linux/nyc.boldmechanical.boldpdf.desktop)"
-sha256 = "73c4150c991d3c345be18b6d52ac6a2dba6204d48512777b77333ed29eee48cf"
+sha256 = "b8cc19ced142707765e169631f8b94fc7ff5a108d0eee7e6337ce794565164ad"
 
 [[asset]]
 path = "assets/app-icon/hicolor/64x64/apps/nyc.boldmechanical.boldpdf.png"
@@ -1680,7 +1691,7 @@ licence = "LicenseRef-BMCE-Trademark"
 licence_file = "assets/app-icon/LICENSE.txt"
 kind = "icon"
 usage = "Linux hicolor theme icon (packaging/linux/nyc.boldmechanical.boldpdf.desktop)"
-sha256 = "787eacd80502cee4f98e0478230f47f88941c9308dbcdf8e4870c14c2821fc79"
+sha256 = "79ccccde274452895762994c28deb598a60dbe5d687d9ff2e9bb2be9e81f5bbd"
 
 [[asset]]
 path = "assets/app-icon/hicolor/128x128/apps/nyc.boldmechanical.boldpdf.png"
@@ -1691,7 +1702,7 @@ licence = "LicenseRef-BMCE-Trademark"
 licence_file = "assets/app-icon/LICENSE.txt"
 kind = "icon"
 usage = "Linux hicolor theme icon (packaging/linux/nyc.boldmechanical.boldpdf.desktop)"
-sha256 = "f90c32266bdb8a3f31289cb94dbe8a65ce0db765d9823bb12356abef997f9a63"
+sha256 = "53836473a2b53653313e60d5131e328241ec1c524727d8e1c83f4d82e24110fa"
 
 [[asset]]
 path = "assets/app-icon/hicolor/256x256/apps/nyc.boldmechanical.boldpdf.png"
@@ -1702,7 +1713,7 @@ licence = "LicenseRef-BMCE-Trademark"
 licence_file = "assets/app-icon/LICENSE.txt"
 kind = "icon"
 usage = "Linux hicolor theme icon (packaging/linux/nyc.boldmechanical.boldpdf.desktop); runtime window icon on Windows and Linux (apps/pdfcraft/src/main.rs)"
-sha256 = "f25192d6230788f63507394ce321293bc8ec9ba66fdec7e15ca578ae158d7f6e"
+sha256 = "6c2c7dcc8c86ab0834eebf23b8752fef852954f29f34f28e5534c477f1c23580"
 
 [[asset]]
 path = "assets/app-icon/hicolor/512x512/apps/nyc.boldmechanical.boldpdf.png"
@@ -1713,7 +1724,7 @@ licence = "LicenseRef-BMCE-Trademark"
 licence_file = "assets/app-icon/LICENSE.txt"
 kind = "icon"
 usage = "Linux hicolor theme icon (packaging/linux/nyc.boldmechanical.boldpdf.desktop)"
-sha256 = "ca435fbc1f9dd363b19cda26f26429635ef6f6ed6899a96fb5b384047edf3947"
+sha256 = "0deb73f6561450ec1eed564528b3791d3f8b94a316223f0f7e446b434666a4a1"
 
 [[asset]]
 path = "assets/app-icon/hicolor/scalable/apps/nyc.boldmechanical.boldpdf.svg"
@@ -1724,7 +1735,7 @@ licence = "LicenseRef-BMCE-Trademark"
 licence_file = "assets/app-icon/LICENSE.txt"
 kind = "icon"
 usage = "Linux hicolor theme icon (packaging/linux/nyc.boldmechanical.boldpdf.desktop)"
-sha256 = "d5b6d2d59ca7892d775060fae0f132226795950bd0f50f87bd9acbf12ca0f7c7"
+sha256 = "17019fc87425619930da98ec59bbf5bca34885a73e113a57fadc84c761a04ee7"
 
 [[asset]]
 path = "assets/icons/move-right.svg"

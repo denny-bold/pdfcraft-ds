@@ -4,7 +4,7 @@
 
 Every asset BoldPDF includes, bundles or uses to build its published material, with its author, source and licence. The policy is in [AGENTS.md](AGENTS.md) §1. The machine-readable list, with the SHA-256 of every asset, is [ATTRIBUTION.toml](ATTRIBUTION.toml). Licence texts are kept beside the assets and summarised in [NOTICE](NOTICE).
 
-## In this repository (123)
+## In this repository (124)
 
 | Asset | Title | Author | Licence | Source | Used for |
 |---|---|---|---|---|---|
@@ -93,7 +93,8 @@ Every asset BoldPDF includes, bundles or uses to build its published material, w
 | `assets/fonts/Inter-Medium.ttf` | Inter Medium | The Inter Project Authors (Rasmus Andersson) | OFL-1.1 | https://github.com/rsms/inter | UI font, embedded in the app; demo PDF labels |
 | `assets/fonts/Inter-SemiBold.ttf` | Inter SemiBold | The Inter Project Authors (Rasmus Andersson) | OFL-1.1 | https://github.com/rsms/inter | UI font, embedded in the app; demo PDF labels |
 | `assets/fonts/JetBrainsMono-Regular.ttf` | JetBrains Mono Regular | The JetBrains Mono Project Authors | OFL-1.1 | https://github.com/JetBrains/JetBrainsMono | UI monospace font; demo PDF code |
-| `docs/brand/bold-logo.png` | BOLD logo | Bold Mechanical & Controls Enterprise, Inc. | LicenseRef-BMCE-Trademark | BMCE's own logo (provided by the owner, 2026-12-01) | Source of the BoldPDF app icon (packaging/icons.py), the in-app mark and the README header. BMCE trademark, not open source. |
+| `docs/brand/bold-logo-full.png` | BOLD Mechanical & Controls Ent. logo | Bold Mechanical & Controls Enterprise, Inc. | LicenseRef-BMCE-Trademark | https://boldmech.com/media/1782352246762-copy-of-bold-mechanical_denny.png (provided by the owner, 2026-12-07), scaled to 2400 px wide | README header; source of the square mark docs/brand/bold-logo.png. BMCE trademark, not open source. |
+| `docs/brand/bold-logo.png` | BOLD logo, square mark | Bold Mechanical & Controls Enterprise, Inc. | LicenseRef-BMCE-Trademark | The BOLD lettering of docs/brand/bold-logo-full.png, narrowed to the proportions of BMCE's own square logo file (2026-12-07) | Source of the BoldPDF app icon (packaging/icons.py). BMCE trademark, not open source. |
 | `assets/app-icon/pdfcraft.svg` | BoldPDF app icon: pdfcraft.svg | Bold Mechanical & Controls Enterprise, Inc. (BOLD logo; tile made by packaging/icons.py) | LicenseRef-BMCE-Trademark | BMCE's own logo, docs/brand/bold-logo.png (provided by the owner, 2026-12-01) | Master artwork; every other app-icon file is rendered from it (packaging/icons.py) |
 | `assets/app-icon/pdfcraft-small.svg` | BoldPDF app icon: pdfcraft-small.svg | Bold Mechanical & Controls Enterprise, Inc. (BOLD logo; tile made by packaging/icons.py) | LicenseRef-BMCE-Trademark | BMCE's own logo, docs/brand/bold-logo.png (provided by the owner, 2026-12-01) | README header and assets/app-icon/README.md |
 | `assets/app-icon/pdfcraft-1024.png` | BoldPDF app icon: pdfcraft-1024.png | Bold Mechanical & Controls Enterprise, Inc. (BOLD logo; tile made by packaging/icons.py) | LicenseRef-BMCE-Trademark | BMCE's own logo, docs/brand/bold-logo.png (provided by the owner, 2026-12-01) | Runtime window/Dock icon on macOS (apps/pdfcraft/src/main.rs) |

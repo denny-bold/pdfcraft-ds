@@ -1,6 +1,7 @@
 BOLD brand assets: license
 
-The BOLD name and logo (docs/brand/bold-logo.png) and the BoldPDF app icon made from it
+The BOLD name and logo (docs/brand/bold-logo-full.png, and the square mark
+docs/brand/bold-logo.png made from it) and the BoldPDF app icon made from it
 (assets/app-icon/: pdfcraft.svg, pdfcraft-small.svg, pdfcraft-1024.png, pdfcraft.ico,
 pdfcraft.icns and hicolor/) are owned by Bold Mechanical & Controls Enterprise, Inc. (BMCE),
 89 Spruce St, Paterson, NJ 07501. They are trademarks and are NOT open source. They are not
