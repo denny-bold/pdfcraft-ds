@@ -356,17 +356,37 @@ impl Automation {
                     Shape::Note { at: icon_anchor(&info, x, y), icon }
                 }
                 "stamp" => {
-                    let want = a.opt_str("stamp")?.unwrap_or("approved").to_ascii_lowercase().replace([' ', '-', '_'], "");
+                    // Letters and digits only, so "revise & resubmit", "revise_resubmit" and "Revise-Resubmit" all match.
+                    let key = |t: &str| t.chars().filter(char::is_ascii_alphanumeric).collect::<String>().to_ascii_lowercase();
+                    let want = key(a.opt_str("stamp")?.unwrap_or("approved"));
                     let dynamic = a.opt_bool("dynamic")?.unwrap_or(false);
+                    let review = a.opt_bool("review")?.unwrap_or(false);
+                    if dynamic && review {
+                        return Err(ToolError::InvalidArgs("a stamp is either `dynamic` or `review`, not both".into()));
+                    }
+                    let group = if review {
+                        StampGroup::Review
+                    } else if dynamic {
+                        StampGroup::Dynamic
+                    } else {
+                        StampGroup::StandardBusiness
+                    };
                     let stamp = StampKind::ALL
                         .into_iter()
-                        .find(|k| k.label().to_ascii_lowercase().replace(' ', "") == want && ((k.group() == StampGroup::Dynamic) == dynamic))
+                        .find(|k| {
+                            key(k.label()) == want
+                                && (k.group() == group || (group == StampGroup::StandardBusiness && k.group() == StampGroup::SignHere))
+                        })
                         .ok_or_else(|| ToolError::InvalidArgs(format!("unknown stamp {want:?} (see the tool description)")))?;
                     let (w, h) = stamp.size();
                     let [x, y] = a.need::<2>("at", "a stamp (its centre)")?;
                     let rect = rect_to_user(&info, [x - w / 2.0, y - h / 2.0, x + w / 2.0, y + h / 2.0]);
                     let author = a.opt_str("author")?.unwrap_or(DEFAULT_AUTHOR).to_string();
-                    let by = dynamic.then(|| self.session.stamp_by_line(&author));
+                    let by = if review {
+                        Some(self.session.review_stamp_lines(&author, a.opt_str("project")?.unwrap_or(""), a.opt_str("submittal")?.unwrap_or("")))
+                    } else {
+                        dynamic.then(|| self.session.stamp_by_line(&author))
+                    };
                     Shape::Stamp { rect, stamp, by }
                 }
                 "rectangle" => Shape::Rectangle { rect: rect_to_user(&info, a.need::<4>("rect", "a rectangle")?) },

@@ -1758,6 +1758,7 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
     let date_text = crate::date_text_for_pdf(&app.session);
     // The dynamic stamps' lines, filled in for now: the built-in ones write the default line, a custom stamp its own.
     let by_line = app.session.stamp_line(crate::stamps_ui::DEFAULT_LINE, &app.comment_prefs.author);
+    let review_lines = app.session.review_stamp_lines(&app.comment_prefs.author, &app.review_project, &app.review_submittal);
     let custom_line = match tool {
         QuickTool::CustomStamp(i) => app
             .custom_stamps
@@ -1809,6 +1810,7 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
             initials: app.initials.as_ref(),
         },
         by_line: &by_line,
+        review_lines: &review_lines,
         custom_stamp,
     };
     let cx = PageBodyCx {

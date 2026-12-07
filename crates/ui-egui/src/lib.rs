@@ -763,6 +763,10 @@ pub struct PdfCraftApp {
     pub(crate) startup_files: Vec<(String, std::sync::Arc<[u8]>)>,
     /// The home screen's community card was closed; it comes back next launch (not remembered).
     pub community_card_closed: bool,
+    /// The project number a BMCE review stamp fills in (stamp palette); empty leaves a blank.
+    pub review_project: String,
+    /// The submittal number a BMCE review stamp fills in (stamp palette); empty leaves a blank.
+    pub review_submittal: String,
     /// A document asked to open this address; the user hasn't answered yet (#90, #91).
     pub pending_link: Option<PendingLink>,
     /// A document just opened asks for its window to fit its first page or to be centred

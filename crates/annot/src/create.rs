@@ -185,6 +185,7 @@ fn subject(shape: &Shape) -> &'static str {
         Shape::Signature { .. } => "Signature",
         Shape::Redact { .. } => "Redact",
         Shape::Stamp { stamp, .. } => match stamp.group() {
+            StampGroup::Review => "Review stamp",
             StampGroup::Dynamic => "Dynamic stamp",
             StampGroup::SignHere => "Sign Here",
             StampGroup::StandardBusiness => "Stamp",

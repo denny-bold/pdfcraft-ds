@@ -111,6 +111,8 @@ pub(crate) struct PageToolCx<'a> {
     pub(crate) fill: FillPrefs<'a>,
     /// The by-line of a dynamic stamp.
     pub(crate) by_line: &'a str,
+    /// A BMCE review stamp's fields, one per line, filled in for now.
+    pub(crate) review_lines: &'a str,
     /// The custom stamp chosen, and the line filled in for it (#1741).
     pub(crate) custom_stamp: Option<(&'a CustomStamp, Option<&'a str>)>,
 }
@@ -402,9 +404,10 @@ pub(crate) fn page_tool<'a>(
         QuickTool::EditText => {
             Arm::Area(Box::new(EditTextTool::new(session, cx.doc, cx.info, cx.pages, press, cx.geometry()).button_held(cx.button_held)))
         }
-        QuickTool::Stamp(kind) => {
-            Arm::Stamp(StampTool::new(StampChoice::Builtin(kind), cx.by_line.to_owned(), None, cx.author.to_owned(), map, &mut session.stamp_press))
-        }
+        QuickTool::Stamp(kind) => Arm::Stamp(
+            StampTool::new(StampChoice::Builtin(kind), cx.by_line.to_owned(), None, cx.author.to_owned(), map, &mut session.stamp_press)
+                .review_lines(cx.review_lines.to_owned()),
+        ),
         QuickTool::CustomStamp(_) => match cx.custom_stamp {
             Some((stamp, line)) => Arm::Stamp(StampTool::new(
                 StampChoice::Custom(stamp.clone()),
