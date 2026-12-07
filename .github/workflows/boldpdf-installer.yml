@@ -8,13 +8,16 @@ name: BoldPDF installer
 on:
   push:
     branches: [main]
+  # A change to this file builds the installer in its PR without publishing it.
+  pull_request:
+    paths: [.github/workflows/boldpdf-installer.yml]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: boldpdf-installer
+  group: boldpdf-installer-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -71,6 +74,7 @@ jobs:
 
   publish:
     needs: windows
+    if: github.event_name != 'pull_request'
     name: Publish prerelease
     runs-on: ubuntu-latest
     permissions:
