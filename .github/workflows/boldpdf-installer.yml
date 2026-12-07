@@ -92,6 +92,8 @@ jobs:
           VERSION: ${{ needs.windows.outputs.version }}
           RUN: ${{ github.run_number }}
         run: |
+          # The files keep the internal name pdfcraft (packaging/windows/package.ps1); downloads say BoldPDF.
+          for f in dist/pdfcraft-*; do mv "$f" "dist/BoldPDF-${f#dist/pdfcraft-}"; done
           tag="boldpdf-${VERSION}-build.${RUN}"
           notes="Unsigned Windows build of BoldPDF from main (${SHA:0:9}).
 
