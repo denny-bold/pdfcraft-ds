@@ -1758,7 +1758,14 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
     let date_text = crate::date_text_for_pdf(&app.session);
     // The dynamic stamps' lines, filled in for now: the built-in ones write the default line, a custom stamp its own.
     let by_line = app.session.stamp_line(crate::stamps_ui::DEFAULT_LINE, &app.comment_prefs.author);
-    let review_lines = app.session.review_stamp_lines(&app.comment_prefs.author, &app.review_project, &app.review_submittal);
+    let review_lines = app.session.review_stamp_lines(&app.comment_prefs.author, &app.review_project, &app.review_submittal, &app.review_disclaimer);
+    // The numbers a review stamp saves in the document: only where the document allows changes
+    // (one that allows comments alone is still stamped).
+    let review_numbers = app
+        .session
+        .get(view.id)
+        .filter(|d| d.allows_modification())
+        .map(|_| (app.review_project.trim().to_string(), app.review_submittal.trim().to_string()));
     let custom_line = match tool {
         QuickTool::CustomStamp(i) => app
             .custom_stamps
@@ -1811,6 +1818,7 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
         },
         by_line: &by_line,
         review_lines: &review_lines,
+        review_numbers: review_numbers.as_ref(),
         custom_stamp,
     };
     let cx = PageBodyCx {

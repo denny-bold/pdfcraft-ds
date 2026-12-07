@@ -55,6 +55,7 @@ pub use types::{
 };
 
 pub mod appearance;
+pub use appearance::REVIEW_DISCLAIMER;
 pub mod links;
 pub mod text_style;
 

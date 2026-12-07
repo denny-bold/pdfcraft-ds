@@ -202,11 +202,24 @@ pub(super) fn stamp_palette(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
                 kinds.extend(StampKind::ALL.into_iter().filter(|k| k.group() == *group).map(|k| (*group, k)));
                 groups.push(TileGroup::new(1_000_000 + n, start, kinds.len() - start, title.to_uppercase()));
             }
-            // What a review stamp fills in besides the reviewer (your comment name) and today's date.
+            // What a review stamp fills in besides the reviewer (your comment name) and today's date:
+            // read from the document's own properties when it changes, so each PDF keeps its numbers.
+            if let Some((_, id)) = app.active_ids()
+                && app.review_numbers_doc != Some(id)
+            {
+                let doc = app.session.get(id);
+                let read = |key| doc.and_then(|d| d.info_value(key)).unwrap_or_default();
+                app.review_project = read(pdfcraft_engine::REVIEW_PROJECT_KEY);
+                app.review_submittal = read(pdfcraft_engine::REVIEW_SUBMITTAL_KEY);
+                app.review_numbers_doc = Some(id);
+            }
             Row::new().show(ui, |ui, _| {
                 let _ = TextField::new(tl!("Project No."), Bind::bound(&mut app.review_project)).limit(pdfcraft_engine::MAX_STAMP_LINE).show(ui);
                 let _ = TextField::new(tl!("Submittal No."), Bind::bound(&mut app.review_submittal)).limit(pdfcraft_engine::MAX_STAMP_LINE).show(ui);
             });
+            let _ = TextField::new(tl!("Review disclaimer"), Bind::bound(&mut app.review_disclaimer))
+                .limit(pdfcraft_engine::MAX_REVIEW_DISCLAIMER)
+                .show(ui);
             let mut selection = match app.quick_tool {
                 crate::QuickTool::Stamp(current) => kinds.iter().position(|(_, kind)| *kind == current).map(Selection::single).unwrap_or_default(),
                 _ => Selection::default(),
@@ -226,7 +239,9 @@ pub(super) fn stamp_palette(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
                     let [r, g, b] = kind.color().map(|v| (v * 255.0) as u8);
                     let color = egui::Color32::from_rgb(r, g, b);
                     let (label, by) = (kind.label().to_string(), tl!("By name at time, date").to_string());
-                    Tile::new(label.clone()).thumb(ThumbAspect::new(6, 1), move |cx, rect| paint_chip(cx, rect, group, &label, &by, color))
+                    // A review stamp's name says it is one: its label alone is a standard stamp's too.
+                    let name = if group == StampGroup::Review { format!("{label} ({})", tl!("BMCE review")) } else { label.clone() };
+                    Tile::new(name).thumb(ThumbAspect::new(6, 1), move |cx, rect| paint_chip(cx, rect, group, &label, &by, color))
                 });
             if selection != before
                 && let Some(&at) = selection.items.first()

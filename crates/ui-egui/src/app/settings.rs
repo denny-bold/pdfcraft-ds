@@ -122,6 +122,8 @@ pub struct View {
     pub author: Option<String>,
     pub hide_empty_highlight_hover: Option<bool>,
     pub comment_tool_pinned: Option<bool>,
+    /// The BMCE review stamp's disclaimer; absent is the built-in wording.
+    pub review_disclaimer: Option<String>,
 }
 
 impl View {
@@ -689,6 +691,7 @@ pub fn import_json(text: &str) -> (PdfCraftSettings, Vec<SectionError>) {
             author: r.string("author"),
             hide_empty_highlight_hover: r.bool("hide_empty_highlight_hover"),
             comment_tool_pinned: r.bool("comment_tool_pinned"),
+            review_disclaimer: r.string("review_disclaimer"),
         }
     };
 

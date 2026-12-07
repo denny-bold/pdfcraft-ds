@@ -1166,6 +1166,17 @@ fn review_stamps_draw_the_card_with_the_chosen_action_checked() {
         let ap = ap_content(&doc, &list(&doc, 0)[j]);
         assert!(ap.contains("(Rejected) Tj"), "{ap}");
     }
+    // A fifth line is the company's own disclaimer, drawn instead of the built-in one.
+    let own = format!("{fields}\nBMCE review covers general conformance only.");
+    let shape = Shape::Stamp { rect: [100.0, 500.0, 100.0 + w, 500.0 + h], stamp: StampKind::ReviewApproved, by: Some(own) };
+    let k = add_annotation(
+        &mut doc,
+        &NewAnnotation { page: 0, style: Style::default_for(&shape), shape, contents: String::new(), author: "Ada".into() },
+        &Meta::default(),
+    )
+    .unwrap();
+    let ap = ap_content(&doc, &list(&doc, 0)[k]);
+    assert!(ap.contains("(BMCE review covers general conformance only.) Tj") && !ap.contains("(Review is for general"), "{ap}");
 }
 
 #[test]

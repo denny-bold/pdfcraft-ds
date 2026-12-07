@@ -205,6 +205,17 @@ fn display_config(config: &pdfcraft_render::RenderConfig) -> pdfcraft_render::Re
 /// How long a custom stamp's text line may be, in characters (#1741).
 pub const MAX_STAMP_LINE: usize = 200;
 
+/// The custom document properties a BMCE review stamp's project and submittal numbers are saved
+/// in, so they travel with the PDF (Document Properties ▸ Custom).
+pub const REVIEW_PROJECT_KEY: &str = "BMCEProjectNo";
+pub const REVIEW_SUBMITTAL_KEY: &str = "BMCESubmittalNo";
+
+/// How long a review stamp's disclaimer may be, in characters.
+pub const MAX_REVIEW_DISCLAIMER: usize = 600;
+
+/// The review stamp's disclaimer when none is set.
+pub use pdfcraft_annot::REVIEW_DISCLAIMER;
+
 #[cfg(test)]
 mod document_actions_tests;
 #[cfg(test)]

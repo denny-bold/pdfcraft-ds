@@ -651,9 +651,15 @@ pub(super) fn review_stamp(kind: crate::StampKind, rect: [f64; 4], col: Rgb, by:
     runs.push((false, s, ink, x0 + pad, sy, label.to_string()));
     let from = x0 + pad + width_of(label, false, s) + 3.0 * u;
     c.push_str(&format!("{}{} w\n{} {} m {} {} l S\n", rg_stroke(ink), n(0.5 * u), n(from), n(sy - 1.0 * u), n(x1 - pad), n(sy - 1.0 * u)));
-    // The disclaimer, wrapped across the bottom.
-    let s = 4.5 * u;
-    let lines = super::wrap(REVIEW_DISCLAIMER, s, inner);
+    // The disclaimer (the by-line's fifth line, else the default), wrapped across the bottom in at
+    // most three lines: a longer one is set smaller until it fits.
+    let disclaimer = given.get(4).copied().filter(|d| !d.is_empty()).unwrap_or(REVIEW_DISCLAIMER);
+    let mut s = 4.5 * u;
+    let mut lines = super::wrap(disclaimer, s, inner);
+    while lines.len() > 3 && s > 2.5 * u {
+        s *= 0.9;
+        lines = super::wrap(disclaimer, s, inner);
+    }
     for (i, line) in lines.iter().take(3).enumerate() {
         let ly = y0 + pad + (2.0 - i as f64).max(0.0) * s * 1.18;
         runs.push((false, s, ink, x0 + pad, ly, line.clone()));

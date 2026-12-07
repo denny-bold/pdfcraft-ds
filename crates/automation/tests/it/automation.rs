@@ -7485,6 +7485,12 @@ fn review_stamps_through_tools() {
     }
     ok(&mut a, "comment_add", json!({ "doc": doc, "page": 1, "type": "stamp", "stamp": "Approved as Noted", "review": true, "at": [306, 500] }));
     assert!(page_text(&mut a, doc)[0].contains("Project No.: ____"), "an absent project number is a blank");
+    ok(
+        &mut a,
+        "comment_add",
+        json!({ "doc": doc, "page": 1, "type": "stamp", "stamp": "rejected", "review": true, "at": [306, 680], "disclaimer": "BMCE review covers general conformance only." }),
+    );
+    assert!(page_text(&mut a, doc)[0].contains("BMCE review covers general conformance only."), "the company's own disclaimer");
     // Without `review`, "approved" is the standard stamp, not a review card.
     let other = ok(&mut a, "doc_open", json!({ "path": "a.pdf" }))["doc"].as_u64().unwrap();
     ok(&mut a, "comment_add", json!({ "doc": other, "page": 1, "type": "stamp", "stamp": "approved", "at": [100, 100] }));

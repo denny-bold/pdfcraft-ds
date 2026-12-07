@@ -520,6 +520,8 @@ impl PdfCraftApp {
             community_card_closed: false,
             review_project: String::new(),
             review_submittal: String::new(),
+            review_numbers_doc: None,
+            review_disclaimer: pdfcraft_engine::REVIEW_DISCLAIMER.to_string(),
             pending_link: None,
             pending_window: None,
             pending_remote_link: None,

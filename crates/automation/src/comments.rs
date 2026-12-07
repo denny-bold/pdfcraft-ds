@@ -383,7 +383,12 @@ impl Automation {
                     let rect = rect_to_user(&info, [x - w / 2.0, y - h / 2.0, x + w / 2.0, y + h / 2.0]);
                     let author = a.opt_str("author")?.unwrap_or(DEFAULT_AUTHOR).to_string();
                     let by = if review {
-                        Some(self.session.review_stamp_lines(&author, a.opt_str("project")?.unwrap_or(""), a.opt_str("submittal")?.unwrap_or("")))
+                        Some(self.session.review_stamp_lines(
+                            &author,
+                            a.opt_str("project")?.unwrap_or(""),
+                            a.opt_str("submittal")?.unwrap_or(""),
+                            a.opt_str("disclaimer")?.unwrap_or(""),
+                        ))
                     } else {
                         dynamic.then(|| self.session.stamp_by_line(&author))
                     };

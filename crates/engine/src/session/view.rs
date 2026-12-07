@@ -70,9 +70,10 @@ impl Session {
     }
 
     /// A BMCE review stamp's fields, one per line: reviewer, today's date, project number and
-    /// submittal number. A field left empty is a blank line to write on, so a printed review can
-    /// still be filled in by hand.
-    pub fn review_stamp_lines(&self, reviewer: &str, project: &str, submittal: &str) -> String {
+    /// submittal number, then the disclaimer when one is given (else the stamp draws the default).
+    /// A field left empty is a blank line to write on, so a printed review can still be filled in
+    /// by hand.
+    pub fn review_stamp_lines(&self, reviewer: &str, project: &str, submittal: &str, disclaimer: &str) -> String {
         let (date, _) = self.stamp_date_time();
         let field = |label: &str, value: &str, blank: &str| {
             let value: String = value.trim().chars().take(crate::MAX_STAMP_LINE).collect();
@@ -83,8 +84,12 @@ impl Session {
             format!("Date: {date}"),
             field("Project No.", project, "________"),
             field("Submittal No.", submittal, "______"),
+            // One line: the stamp wraps it.
+            disclaimer.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(crate::MAX_REVIEW_DISCLAIMER).collect(),
         ]
         .join("\n")
+        .trim_end()
+        .to_string()
     }
 
     /// A custom stamp's text line (#1741): `template` with `{name}` (the author), `{date}`

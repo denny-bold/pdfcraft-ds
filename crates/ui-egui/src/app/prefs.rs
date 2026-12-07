@@ -205,6 +205,8 @@ impl PdfCraftApp {
             author: Some(self.comment_prefs.author.clone()),
             hide_empty_highlight_hover: Some(self.comment_prefs.hide_empty_highlight_hover),
             comment_tool_pinned: Some(self.comment_prefs.pinned),
+            review_disclaimer: Some(self.review_disclaimer.clone())
+                .filter(|d| !d.trim().is_empty() && d.trim() != pdfcraft_engine::REVIEW_DISCLAIMER),
         };
         let styles: Vec<serde_json::Value> = self
             .comment_prefs
@@ -551,6 +553,10 @@ impl PdfCraftApp {
         }
         if let Some(hide) = v.hide_empty_highlight_hover {
             self.comment_prefs.hide_empty_highlight_hover = hide;
+        }
+        // Settings are untrusted: cut to a sane length; an empty one keeps the built-in wording.
+        if let Some(d) = v.review_disclaimer.as_deref().map(str::trim).filter(|d| !d.is_empty()) {
+            self.review_disclaimer = d.chars().take(pdfcraft_engine::MAX_REVIEW_DISCLAIMER).collect();
         }
         if let Some(pinned) = v.comment_tool_pinned {
             self.comment_prefs.pinned = pinned;

@@ -53,6 +53,7 @@ use crate::{Document, NOTE_SIZE, Rgb, n};
 
 mod symbols;
 
+pub use symbols::REVIEW_DISCLAIMER;
 pub(crate) use symbols::display_stamp;
 use symbols::{CAPTION_SIZE, attach_icon, ellipse, line_caption, line_layout, note_icon, stamp};
 

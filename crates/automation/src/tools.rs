@@ -986,6 +986,7 @@ pub fn tools() -> Vec<ToolDef> {
                 "review": { "type": "boolean", "description": "stamp: a BMCE submittal review stamp (`stamp`: no exceptions taken, approved, approved as noted, revise & resubmit, rejected or for record only), with the reviewer (`author`), today's date, `project` and `submittal`." },
                 "project": { "type": "string", "description": "review stamp: the project number (blank when absent)." },
                 "submittal": { "type": "string", "description": "review stamp: the submittal number, such as SUB-030 (blank when absent)." },
+                "disclaimer": { "type": "string", "description": "review stamp: the disclaimer printed at the bottom (default: the built-in wording)." },
                 "strokes": { "type": "array", "items": { "type": "array", "items": point() } },
                 "icon": { "type": "string", "description": "note: Comment, Note, Help, Insert, Key, NewParagraph, Paragraph (the standard names), Check, Circle, Cross, CrossHairs, Star, RightArrow, UpArrow; attachment: PushPin, Paperclip, Graph, Tag." },
                 "color": color(),

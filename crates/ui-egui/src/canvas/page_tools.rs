@@ -113,6 +113,9 @@ pub(crate) struct PageToolCx<'a> {
     pub(crate) by_line: &'a str,
     /// A BMCE review stamp's fields, one per line, filled in for now.
     pub(crate) review_lines: &'a str,
+    /// The project and submittal numbers a review stamp saves in the document; `None` when the
+    /// document doesn't allow changes.
+    pub(crate) review_numbers: Option<&'a (String, String)>,
     /// The custom stamp chosen, and the line filled in for it (#1741).
     pub(crate) custom_stamp: Option<(&'a CustomStamp, Option<&'a str>)>,
 }
@@ -406,7 +409,7 @@ pub(crate) fn page_tool<'a>(
         }
         QuickTool::Stamp(kind) => Arm::Stamp(
             StampTool::new(StampChoice::Builtin(kind), cx.by_line.to_owned(), None, cx.author.to_owned(), map, &mut session.stamp_press)
-                .review_lines(cx.review_lines.to_owned()),
+                .review_lines(cx.review_lines.to_owned(), cx.review_numbers.cloned()),
         ),
         QuickTool::CustomStamp(_) => match cx.custom_stamp {
             Some((stamp, line)) => Arm::Stamp(StampTool::new(
