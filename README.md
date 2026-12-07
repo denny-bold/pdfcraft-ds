@@ -1,5 +1,5 @@
 <p align="center">
-  <img alt="BOLD" src="docs/brand/bold-logo.png" width="180">
+  <img alt="BOLD Mechanical &amp; Controls Ent." src="docs/brand/bold-logo-full.png" width="420">
 </p>
 
 <h1 align="center">BoldPDF</h1>

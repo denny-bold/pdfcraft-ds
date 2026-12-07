@@ -9,8 +9,9 @@ Apple's grid (an 824 px body centred on a transparent 1024 px canvas).
 Regenerate everything with `python3 packaging/icons.py` (needs Pillow), then update the SHA-256
 values in `ATTRIBUTION.toml` and run `cargo xtask assets --write`.
 
-The source logo is 440 px, so the 512 px and 1024 px renders are upscaled. Replace
-`docs/brand/bold-logo.png` with a larger or vector original and rerun the script for sharper icons.
+`docs/brand/bold-logo.png` is the square mark: the BOLD lettering from BMCE's full logo
+(`docs/brand/bold-logo-full.png`, from the 7859 px original), narrowed to the proportions of
+BMCE's own square logo file. It is 1024 px tall, so every icon size is rendered down, never up.
 
 Licence: BMCE trademark, not open source ([LICENSE.txt](LICENSE.txt),
 [`docs/brand/LICENSE-brand.txt`](../../docs/brand/LICENSE-brand.txt)). File names are kept from
@@ -28,3 +29,4 @@ upstream PdfCraft so the build and packaging scripts need no change.
 | `pdfcraft-document.svg` / `.ico` | Windows PDF file icon (Lucide outline, unchanged from upstream; LICENSE-document.txt) |
 | `hicolor/<n>x<n>/apps/nyc.boldmechanical.boldpdf.png` | Linux hicolor theme, 16–512 px; the 256 px one is the runtime icon on Windows and Linux and the About-dialog mark |
 | `hicolor/scalable/apps/nyc.boldmechanical.boldpdf.svg` | Linux scalable icon (copy of the master) |
+| `pdfcraft-nightly.png` / `-1024.png` / `.ico` / `.icns` | nightly builds: the same logo on a dark tile (`nightly-provenance.json`) |
