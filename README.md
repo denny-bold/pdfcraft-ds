@@ -27,6 +27,8 @@ community (MIT OR Apache-2.0). It is not made, sponsored or endorsed by the ArtC
 - **Convert:** export, OCR (Scan & OCR), optimize, preflight.
 - **Automate:** `pdfcraft-cli` runs every tool headlessly from scripts, and an opt-in MCP server lets
   AI agents drive it.
+- **BMCE submittals:** File ▸ Build submittal package… makes one PDF from the files to send (BOLD
+  cover sheet, index, a bookmark per file, numbered footer); tool `submittal_build`.
 
 ## Build and run
 

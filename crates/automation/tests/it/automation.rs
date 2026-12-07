@@ -7465,6 +7465,35 @@ fn stamps_through_tools() {
     assert!(matches!(a.call("stamp_custom", &json!({ "doc": doc, "page": 1, "path": "nope.png", "at": [1, 1] })), Err(ToolError::Failed(_))));
 }
 
+/// A submittal package through the tool: the items' pages come after a cover and an index, the
+/// file goes where `out` says, the cover names the project, the numbers are saved for the review
+/// stamps, and an item outside the automation root is refused.
+#[test]
+fn submittal_packages_through_tools() {
+    let dir = workdir("submittal");
+    let mut a = auto(&dir);
+    let built = ok(
+        &mut a,
+        "submittal_build",
+        json!({
+            "items": [{ "path": "a.pdf", "title": "Rooftop unit cut sheet" }, { "path": "b.pdf" }],
+            "project_name": "Sephora Greenvale", "project_no": "24-117", "submittal_no": "SUB-030", "revision": "1",
+            "out": "package.pdf", "open": true,
+        }),
+    );
+    assert!(dir.join("package.pdf").is_file(), "written where out says");
+    let doc = built["document"]["doc"].as_u64().unwrap();
+    let pages = page_text(&mut a, doc);
+    assert!(pages.len() > 5, "cover and index come on top of the items' five pages");
+    assert!(pages[0].contains("Sephora Greenvale") && pages[0].contains("SUB-030"), "{}", pages[0]);
+    assert!(pages[1].contains("Rooftop unit cut sheet"), "the index uses the given title: {}", pages[1]);
+    assert!(pages.iter().all(|p| p.contains("SUB-030 Rev 1")), "every page has the footer");
+    let info = ok(&mut a, "doc_info", json!({ "doc": doc }));
+    assert!(info.to_string().contains("24-117"), "the project number is saved: {info}");
+    assert!(a.call("submittal_build", &json!({ "items": [{ "path": "../outside.pdf" }] })).is_err(), "outside the root");
+    assert!(matches!(a.call("submittal_build", &json!({ "items": [] })), Err(ToolError::InvalidArgs(_))));
+}
+
 /// BMCE review stamps through the tool: the chosen action, the reviewer and the project and
 /// submittal numbers end up on the page; the action name is matched however it is written, the
 /// same word without `review` is still the standard stamp, and `review` with `dynamic` is refused.

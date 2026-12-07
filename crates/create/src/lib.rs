@@ -126,6 +126,39 @@ pub fn from_contents(pages: &[(f64, f64, Dict, Vec<u8>)]) -> Result<Document, Cr
     Ok(doc)
 }
 
+/// [`from_contents`] with one picture the pages can draw: `image` (a file's bytes, see
+/// [`image_xobject`]) is embedded once and every page's resources name it `/<image_name>`
+/// (`/XObject`). `pages` is given the picture's natural size in points, so it can lay the picture
+/// out in its own proportions, and returns the pages as [`from_contents`] takes them.
+pub fn from_contents_with_image(
+    image_name: &str,
+    image: &[u8],
+    pages: impl FnOnce((f64, f64)) -> Vec<(f64, f64, Dict, Vec<u8>)>,
+) -> Result<Document, CreateError> {
+    let mut doc = Document::new_empty();
+    let (picture, size) = image_xobject(&mut doc, image_name, image)?;
+    let pages = pages(size);
+    if pages.is_empty() || pages.len() > 10_000 {
+        return Err(CreateError::Invalid("invalid page count".into()));
+    }
+    if pages.iter().any(|(w, h, _, _)| !(w.is_finite() && h.is_finite() && (3.0..=MAX_SIDE).contains(w) && (3.0..=MAX_SIDE).contains(h))) {
+        return Err(CreateError::Invalid("invalid page size".into()));
+    }
+    let mut tree = Pages::of(&doc)?;
+    for (w, h, mut resources, content) in pages {
+        let mut xobjects = match resources.get(b"XObject") {
+            Some(Object::Dict(d)) => d.clone(),
+            _ => Dict::new(),
+        };
+        xobjects.set(image_name.as_bytes().to_vec(), Object::Ref(picture));
+        resources.set(b"XObject".to_vec(), Object::Dict(xobjects));
+        let content = if content.is_empty() { None } else { Some(content) };
+        tree.add(&mut doc, w, h, resources, content);
+    }
+    tree.finish(&mut doc)?;
+    Ok(doc)
+}
+
 // ── images ──────────────────────────────────────────────────────────────────────────────────
 
 /// An image ready to embed: its XObject dictionary, encoded data, optional soft mask, the ICC

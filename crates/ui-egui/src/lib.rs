@@ -271,6 +271,8 @@ pub struct PdfCraftApp {
     pub group_title_draft: String,
     /// The Rename dialog's name being typed.
     pub(crate) rename_draft: Option<rename_ui::RenameDraft>,
+    /// The Build submittal package dialog's cover rows as last built (this session only).
+    pub(crate) submittal_fields: Option<craft::ui::patterns::form_dialogs::DialogFields>,
     /// A name typed in Rename whose "Save and Rename" save did not go through; the dialog opens
     /// again with it on the next frame.
     pub(crate) rename_returned: rename_ui::Returned,

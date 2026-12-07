@@ -119,6 +119,11 @@ impl Session {
         filled.chars().take(crate::MAX_STAMP_LINE).collect()
     }
 
+    /// Today, as the stamps write it: "Oct 02, 2026" (local time).
+    pub(crate) fn stamp_date(&self) -> String {
+        self.stamp_date_time().0
+    }
+
     /// Now, as the stamps write it: ("Oct 02, 2026", "2:14 pm"), local time.
     fn stamp_date_time(&self) -> (String, String) {
         let offset = self.local_offset();

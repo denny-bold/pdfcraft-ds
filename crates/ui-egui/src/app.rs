@@ -292,6 +292,7 @@ impl PdfCraftApp {
             editing_group: None,
             group_title_draft: String::new(),
             rename_draft: None,
+            submittal_fields: None,
             rename_returned: rename_ui::Returned::default(),
             active: None,
             last_frame_active: None,
