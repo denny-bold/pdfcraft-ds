@@ -101,6 +101,7 @@ const FILE: &[&str] = &[
     "file.pin_folder",
     SEP,
     "page.combine",
+    "file.submittal",
     SEP,
     "file.save",
     "file.save_as",

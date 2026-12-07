@@ -60,6 +60,7 @@ pub mod signature_scan;
 mod sources;
 pub mod spooler;
 mod stamp_preview;
+pub mod submittal;
 pub mod suggest_outline;
 #[cfg(test)]
 mod test_hooks;
@@ -215,6 +216,7 @@ pub const MAX_REVIEW_DISCLAIMER: usize = 600;
 
 /// The review stamp's disclaimer when none is set.
 pub use pdfcraft_annot::REVIEW_DISCLAIMER;
+pub use submittal::{Submittal, SubmittalItem};
 
 #[cfg(test)]
 mod document_actions_tests;

@@ -368,6 +368,28 @@ pub fn tools() -> Vec<ToolDef> {
                 }),
                 &["paths"],
             )),
+        t("submittal_build", "Build a submittal package", "Build a BMCE submittal package as one PDF: a cover sheet (BOLD logo; project, project_no, location, general_contractor, architect, engineer, spec_section, submittal_no, revision, date (default today), description, submitted_by; an empty box for the reviewer's stamp), an index listing each item with its page range, then the items in order with a bookmark each, and a footer on every page (\"SUB-030 Rev 0 — Page 3 of 41\"). items: [{ path, title }] in order; title defaults to the file name; images, .txt and Office files are made into PDFs first. The project and submittal numbers are saved in the PDF's custom properties (BMCEProjectNo, BMCESubmittalNo), which the review stamps read.")
+            .cmd("file.submittal")
+            .with(schema(
+                json!({
+                    "items": { "type": "array", "minItems": 1, "items": { "type": "object", "properties": { "path": { "type": "string" }, "title": { "type": "string" } }, "required": ["path"] } },
+                    "project_name": { "type": "string" },
+                    "project_no": { "type": "string" },
+                    "location": { "type": "string" },
+                    "general_contractor": { "type": "string" },
+                    "architect": { "type": "string" },
+                    "engineer": { "type": "string" },
+                    "spec_section": { "type": "string" },
+                    "submittal_no": { "type": "string", "description": "Such as SUB-030." },
+                    "revision": { "type": "string", "description": "Such as 0 or 1." },
+                    "date": { "type": "string", "description": "As printed; default today." },
+                    "description": { "type": "string" },
+                    "submitted_by": { "type": "string" },
+                    "out": save_out.clone(),
+                    "open": open.clone(),
+                }),
+                &["items"],
+            )),
         t("doc_create_multiple", "Create PDF from multiple files", "Convert several files (PDFs, PNG/JPEG/JPEG 2000/TIFF/GIF/BMP images, .txt files, Office documents through an installed LibreOffice) to PDF in one run. mode \"combine\" (default) joins them, in order, into one PDF with a bookmark per file; pages optionally chooses each file's pages, in step with paths (a range such as \"1-3, 6\" or null). mode \"separate\" writes one PDF per file into out_dir (files that are already PDFs are skipped; existing files are never overwritten) and reports each file's result.")
             .cmd("create.multiple")
             .with(schema(

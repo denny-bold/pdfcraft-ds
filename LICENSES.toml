@@ -68,7 +68,7 @@ sha256 = "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
 [[document]]
 source = "docs/brand/LICENSE-brand.txt"
 destination = "docs/brand/LICENSE-brand.txt"
-sha256 = "89a8f3c7d365a8fd219a7c2f7cbdd455fdf09401c7c6d7fb1710afb5f6a5aba5"
+sha256 = "8031910ba5f61770fca312fab0e920732c0a7bea7ef59b5f4dde76d7817d7186"
 
 [[document]]
 source = "licenses/CMap-LICENSE.txt"

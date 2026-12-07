@@ -167,6 +167,52 @@ impl Automation {
     }
 
     /// Write freshly created bytes to `out` and/or open them as a new document.
+    /// `submittal_build`: a BMCE submittal package (cover sheet, index, the items with a bookmark
+    /// each, numbered footer) from `items` (`[{ "path", "title" }]`) and the cover's fields.
+    pub(crate) fn submittal_build(&mut self, a: &Args) -> Result<Value> {
+        let field = |key: &str| -> Result<String> { Ok(a.opt_str(key)?.unwrap_or_default().to_string()) };
+        let package = pdfcraft_engine::Submittal {
+            project_name: field("project_name")?,
+            project_no: field("project_no")?,
+            location: field("location")?,
+            general_contractor: field("general_contractor")?,
+            architect: field("architect")?,
+            engineer: field("engineer")?,
+            spec_section: field("spec_section")?,
+            submittal_no: field("submittal_no")?,
+            revision: field("revision")?,
+            date: field("date")?,
+            description: field("description")?,
+            submitted_by: field("submitted_by")?,
+        };
+        let wrong = || ToolError::InvalidArgs("items must be an array of { \"path\": …, \"title\": … }".into());
+        let list = a.get("items").and_then(Value::as_array).ok_or_else(wrong)?;
+        if list.is_empty() || list.len() > pdfcraft_engine::submittal::MAX_ITEMS {
+            return Err(ToolError::InvalidArgs(format!("items: between 1 and {} files", pdfcraft_engine::submittal::MAX_ITEMS)));
+        }
+        let mut items = Vec::with_capacity(list.len());
+        for (i, entry) in list.iter().enumerate() {
+            let p = entry.get("path").and_then(Value::as_str).ok_or_else(|| ToolError::InvalidArgs(format!("items[{i}] needs a path")))?;
+            let path = self.resolve(p, false)?;
+            let bytes = Arc::new(read_input(&path)?);
+            let file_name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+            // Cut sheets come as PDFs, images or Office files: made into PDFs first, as Combine files does.
+            let bytes = self.session.as_pdf(&file_name, &bytes).map_err(failed)?;
+            let title = match entry.get("title") {
+                None | Some(Value::Null) => path.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
+                Some(Value::String(t)) => t.clone(),
+                Some(_) => return Err(ToolError::InvalidArgs(format!("items[{i}].title must be a string"))),
+            };
+            items.push(pdfcraft_engine::SubmittalItem { title, bytes });
+        }
+        let built = self.session.build_submittal(&package, &items).map_err(failed)?;
+        let name = match package.number() {
+            n if n.is_empty() => "Submittal".to_string(),
+            n => n,
+        };
+        self.deliver(a, &name, built)
+    }
+
     pub(crate) fn deliver(&mut self, a: &Args, name: &str, bytes: Arc<Vec<u8>>) -> Result<Value> {
         let mut result = json!({ "bytes": bytes.len() });
         let out = a.opt_str("out")?;

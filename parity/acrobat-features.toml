@@ -10465,3 +10465,15 @@ commands = []
 tools = []
 evidence = []
 notes = ""
+
+[[feature]]
+id = "misc.submittal-package"
+title = "Submittal package (BMCE cover sheet, index, numbered footer)"
+area = "N"
+tier = "P2"
+milestone = "M14"
+status = "shipped"
+commands = ["file.submittal"]
+tools = ["submittal_build"]
+evidence = ["crates/engine/tests/it/submittal.rs::a_package_puts_cover_and_index_first_and_numbers_every_page", "crates/automation/tests/it/automation.rs::submittal_packages_through_tools"]
+notes = "BoldPDF addition. One PDF from the files to send, in order: a cover sheet (BOLD logo, project, numbers, description, an empty reviewer's stamp box), an index of items with page ranges, the items with one bookmark each, and a footer on every page (company and project left, \"SUB-030 Rev 0 — Page 3 of 41\" right; pages too narrow for both keep only the right). The project and submittal numbers go into the custom properties the review stamps read. Images and text files are made into PDFs first; Office files go through LibreOffice when installed. Not yet: per-item titles other than the file name in the GUI (the tool takes titles), a transmittal letter, or a saved list of packages."
