@@ -570,8 +570,13 @@ impl PdfCraftApp {
             .density(craft::theme::Size::Comfortable)
             .direction(direction)
             .scale(Scale::new(crate::ui_scale::zoom(self.ui_scale, system, native)));
-        if let Ok(theme) = craft::theme::ThemeId::parse("craft.graphite") {
-            root.set_theme(theme);
+        match boldpdf_theme() {
+            Some(def) => root = root.library_theme(def),
+            None => {
+                if let Ok(theme) = craft::theme::ThemeId::parse("craft.graphite") {
+                    root.set_theme(theme);
+                }
+            }
         }
         root.sizes = Arc::clone(sizes);
         // Every parameter dialog lays out as a document dialog: inline captions, shaded groups, buttons across the foot.
@@ -930,6 +935,32 @@ impl PdfCraftApp {
         // Whichever way another tab came to the front, it shows instead of the expanded view.
         if self.all_tools_full && self.all_tools_tab != self.shown_tab() {
             self.all_tools_full = false;
+        }
+    }
+}
+
+/// BoldPDF's own theme (`boldpdf_theme.json`): BMCE's charcoal and BOLD red, a graphite dark mode
+/// and a clean light one. Parsed once; `None` (a broken file, which the theme test catches) falls
+/// back to the framework's Graphite.
+pub(crate) fn boldpdf_theme() -> Option<Arc<craft::theme::ThemeDef>> {
+    static THEME: std::sync::OnceLock<Option<Arc<craft::theme::ThemeDef>>> = std::sync::OnceLock::new();
+    THEME.get_or_init(|| craft::theme::format::parse(include_bytes!("boldpdf_theme.json")).ok().map(|parsed| Arc::new(parsed.theme))).clone()
+}
+
+#[cfg(test)]
+mod boldpdf_theme_tests {
+    use craft::theme::{Appearance, Contrast, Mode, Size, TextSize, resolve};
+
+    /// The theme file parses, and both modes resolve with no contrast warnings: text, controls and
+    /// focus rings keep their WCAG ratios however the colours are tuned.
+    #[test]
+    fn the_boldpdf_theme_parses_and_passes_contrast_in_both_modes() {
+        let Some(theme) = super::boldpdf_theme() else { panic!("boldpdf_theme.json doesn't parse") };
+        for mode in [Mode::Light, Mode::Dark] {
+            let appearance =
+                Appearance { mode, contrast: Contrast::Standard, size: Size::Comfortable, text_size: TextSize::default(), reduced_motion: false };
+            let resolved = resolve(&theme, appearance, None);
+            assert!(resolved.warnings.is_empty(), "{mode:?}: {:?}", resolved.warnings);
         }
     }
 }
