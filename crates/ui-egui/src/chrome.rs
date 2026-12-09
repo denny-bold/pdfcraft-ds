@@ -15,6 +15,7 @@ use craft::ui::shell::{AppShell, Slot, TitleBar};
 use crate::panes::Place;
 use crate::{PdfCraftApp, side_panels};
 
+mod bold_bar;
 pub(crate) mod doc_tabs;
 mod mode_bar;
 pub(crate) mod view_rail;
@@ -42,7 +43,13 @@ pub(crate) fn shell(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
         // with them, Home beside the lights and the tabs reading from the right (production 4448ee940).
         .title_follows_lights(true)
         .title_bar(|ui, _, app: &mut PdfCraftApp| title_bar(app, ui))
-        .top(Slot::new("modes").visible(modes_visible), |ui, _, app: &mut PdfCraftApp| mode_bar::show(app, ui))
+        .top(Slot::new("modes").visible(modes_visible), |ui, _, app: &mut PdfCraftApp| {
+            if app.boldpdf_look {
+                bold_bar::show(app, ui);
+            } else {
+                mode_bar::show(app, ui);
+            }
+        })
         .start(
             Slot::new("view-rail-start").visible(fallback_rail && app.rail_side == craft::behavior::DockSide::Start),
             |ui, _, app: &mut PdfCraftApp| view_rail::show(app, ui),
