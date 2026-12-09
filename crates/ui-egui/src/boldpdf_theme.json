@@ -1,0 +1,68 @@
+{
+  "schema": "craft-design-theme",
+  "schema_version": 1,
+  "id": "boldpdf.bold",
+  "name": "BoldPDF",
+  "version": 1,
+  "variants": "both",
+  "contrast_intent": "standard",
+  "seeds": {
+    "accent": "#c8302a",
+    "neutral": "#1e2126",
+    "status": {
+      "bad": "#e5484d",
+      "good": "#30a46c",
+      "info": "#2f6fdb",
+      "warn": "#f0a040"
+    }
+  },
+  "shape": {
+    "button_radius": 7
+  },
+  "light": {
+    "accent.soft": "#fde8e6",
+    "accent.solid": "#b3261e",
+    "accent.text": "#a3221b",
+    "line.border": "#e2e5e9",
+    "line.control_edge": "#878d96",
+    "line.divider": "#e2e5e9",
+    "line.focus": "#b3261e",
+    "state.hover": "#eef0f2",
+    "state.pressed": "#e2e5e9",
+    "state.selected": "#fde8e6",
+    "surface.background": "#f4f5f7",
+    "surface.canvas": "#e9ebee",
+    "surface.chrome": "#ffffff",
+    "surface.panel": "#ffffff",
+    "surface.raised": "#ffffff",
+    "surface.sunken": "#f0f1f3",
+    "text.disabled": "#a3a8b0",
+    "text.faint": "#5f6670",
+    "text.muted": "#5b626c",
+    "text.normal": "#1d2025",
+    "text.on_accent": "#ffffff"
+  },
+  "dark": {
+    "accent.soft": "#40211e",
+    "accent.solid": "#ff6b5e",
+    "accent.text": "#ff8a80",
+    "line.border": "#2f343b",
+    "line.control_edge": "#5c636d",
+    "line.divider": "#2a2e35",
+    "line.focus": "#ff8a80",
+    "state.hover": "#2a2e35",
+    "state.pressed": "#30353c",
+    "state.selected": "#45231f",
+    "surface.background": "#16181c",
+    "surface.canvas": "#2a2e35",
+    "surface.chrome": "#111316",
+    "surface.panel": "#1e2126",
+    "surface.raised": "#23272d",
+    "surface.sunken": "#16181c",
+    "text.disabled": "#5f6670",
+    "text.faint": "#9aa1ab",
+    "text.muted": "#a7aeb8",
+    "text.normal": "#e6e8eb",
+    "text.on_accent": "#16181c"
+  }
+}
