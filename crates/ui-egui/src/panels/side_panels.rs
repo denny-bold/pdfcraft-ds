@@ -180,21 +180,39 @@ const TOOLS_WIDTH_NARROW: f32 = 272.0;
 /// and leave the page's margin beyond it to the page.
 const TOOLBAR_INSET: f32 = 10.0;
 
+/// The side-panel rail's width: one tool column (52 points).
+const RAIL_WIDTH: f32 = 52.0;
+
+/// The side panels' width when BoldPDF opens them (the page thumbnails).
+const SIDE_WIDTH: f32 = 220.0;
+
 /// Windows narrower than this keep the Tools pane at [`TOOLS_WIDTH_NARROW`]: a wider pane would leave the page area too little.
 pub(crate) const NARROW_WINDOW: f32 = 900.0;
 
-/// The arrangement of a new install: Tools at the start edge, the side-panel rail at the window edge,
-/// and the toolbar floating at the start of the page area. The side panels form one collapsed group.
+/// The arrangement of a new install. With the rail at the end (upstream's default): Tools at the start
+/// edge and the side-panel rail at the window's end edge. With the rail at the start (BoldPDF's
+/// default): the rail at the start edge and Tools at the end, so the pages and their thumbnails sit
+/// at the left and the tools at the right. The toolbar floats at the start of the page area; the side
+/// panels form one collapsed group.
 pub fn default_workspace(rail_side: DockSide) -> Workspace<PanelId> {
     let single = |panel| Column::new(vec![Group::new(vec![panel], 0)]);
     // The rail is one tool column wide: its column keeps the toolbar's grid, never the theme's column width.
     // The Tools pane opens at production's width (272 points, the old `TOOLS_WIDTH`), not the theme's column width.
     let (tools, toolbar) = (single(PanelId::Tools).with_width(TOOLS_WIDTH), single(PanelId::Toolbar).with_steps(1));
-    let side = Column::new(vec![Group::new(SIDE.to_vec(), 0)]).with_iconic(true);
-    let (start, end) = if rail_edge(rail_side) == DockEdge::Start { (vec![side, tools], Vec::new()) } else { (vec![tools], vec![side]) };
+    let rail_start = rail_edge(rail_side) == DockEdge::Start;
+    // BoldPDF's layout (rail at the start) opens with the page thumbnails showing; upstream's starts collapsed.
+    let side = if rail_start {
+        let pages = SIDE.iter().position(|p| *p == PanelId::Pages).unwrap_or(0);
+        Column::new(vec![Group::new(SIDE.to_vec(), pages)]).with_width(SIDE_WIDTH)
+    } else {
+        Column::new(vec![Group::new(SIDE.to_vec(), 0)]).with_iconic(true)
+    };
+    let (start, end) = if rail_start { (vec![side], vec![tools]) } else { (vec![tools], vec![side]) };
     let page = Node::split(Axis::X, SplitSize::Ratio(PAGE_SHARE), Node::tabs(vec![PanelId::Document], 0), Node::dock(DockEdge::End, end));
     let root = Node::split(Axis::X, SplitSize::Ratio(START_SHARE), Node::dock(DockEdge::Start, start), page);
-    let rect = egui::Rect::from_min_size(egui::pos2(TOOLS_WIDTH + TOOLBAR_INSET, 14.0), egui::vec2(48.0, 400.0));
+    // The page area starts past the rail and the open side panel when they are at the start.
+    let toolbar_x = if rail_start { RAIL_WIDTH + SIDE_WIDTH + TOOLBAR_INSET } else { TOOLS_WIDTH + TOOLBAR_INSET };
+    let rect = egui::Rect::from_min_size(egui::pos2(toolbar_x, 14.0), egui::vec2(48.0, 400.0));
     let floating = Floating::new(1, toolbar, rect);
     Workspace::new(Layout::new(Some(root), vec![floating]))
 }

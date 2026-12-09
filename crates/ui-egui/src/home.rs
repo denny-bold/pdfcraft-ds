@@ -11,7 +11,7 @@ use craft::theme::variant::{Tone, Variant};
 use craft::ui::buttons::Button;
 use craft::ui::contract::Gap;
 use craft::ui::contract::{ActivateOn, CollectionEvent, Pad, Props as _, Show as _, ShowCollection as _, ShowContainer as _};
-use craft::ui::display::Text;
+use craft::ui::display::{Shade, Text};
 use craft::ui::layout_components::{Row, Stack};
 use craft::ui::notices::Notice;
 use craft::ui::runtime::env::Env;
@@ -154,11 +154,18 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
         .pinned_title(tl!("Folders").to_string())
         .drop_hint(tl!("Files you open in BoldPDF appear here").to_string())
         .section(StartPlace::BeforeRecent, |ui, _| {
-            Row::new().show(ui, |ui, _| {
-                brand::mark(ui, 56.0);
-                ui.vertical(|ui| {
-                    let _ = Text::new(tl!("Welcome to BoldPDF").to_string()).role(TypeRole::Display).show(ui);
-                    let _ = Text::new(tl!("An open-source PDF workbench — local, private, and scriptable.").to_string()).show(ui);
+            // BoldPDF's header: the BOLD logo, then the app's name and whose it is.
+            Stack::new().label(tl!("Welcome to BoldPDF")).fill_width().surface(SurfaceKind::Raised).pad(Pad::Regular).show(ui, |ui, _| {
+                Row::new().show(ui, |ui, _| {
+                    brand::wordmark(ui, 72.0);
+                    ui.add_space(16.0);
+                    ui.vertical(|ui| {
+                        ui.add_space(8.0);
+                        let _ = Text::new(tl!("Welcome to BoldPDF").to_string()).role(TypeRole::Display).show(ui);
+                        let _ = Text::new(tl!("View, edit, sign and assemble PDFs for Bold Mechanical & Controls Enterprise.").to_string())
+                            .shade(Shade::Muted)
+                            .show(ui);
+                    });
                 });
             });
             Stack::new().label(tl!("Recommended tools")).fill_width().surface(SurfaceKind::Raised).pad(Pad::Regular).show(ui, |ui, _| {
