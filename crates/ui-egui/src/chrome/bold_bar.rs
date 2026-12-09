@@ -1,12 +1,15 @@
 //! BoldPDF's top bar (its look, `PdfCraftApp::use_boldpdf_look`), in place of upstream's
 //! [`super::mode_bar`]: one row holding the menu titles, the modes as a segmented control, a few
-//! labelled tools while a document is open, then the command search and the document buttons.
-//! Upstream's bar stays as it is for everything else (tests included).
+//! labelled tools while a document is open, then the command search and the document buttons. Also
+//! its status bar and the accent on the shown document tab. Upstream's bars stay as they are for
+//! everything else (tests included).
 
 use craft::behavior::IconId;
+use craft::theme::TypeRole;
 use craft::theme::variant::Variant;
 use craft::ui::buttons::{Button, CommandSearch, IconButton};
 use craft::ui::contract::{Bind, Props as _, Show as _};
+use craft::ui::display::{Shade, Text};
 use craft::ui::patterns::panels::CommandPalette;
 use craft::ui::runtime::env::Env;
 
@@ -139,3 +142,36 @@ fn modes(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
 /// The bar's least height, and one segment's height.
 const BAR_HEIGHT: f32 = 40.0;
 const SEGMENT_HEIGHT: f32 = 28.0;
+
+/// BoldPDF's status bar, while a document is open: the page and the page count, the zoom, the page's
+/// size in inches, and whether the document has unsaved changes.
+pub(super) fn status(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+    let Some((index, id)) = app.active_ids() else { return };
+    let Some(doc) = app.session.get(id) else { return };
+    let Some(view) = app.views.get(index) else { return };
+    let (current, count) = (view.current(), doc.info.pages.len());
+    let shown = if current < count { current + 1 } else { count };
+    let mut parts = vec![crate::i18n::fmt(crate::i18n::t("Page {p} of {n}"), &[("p", &shown.to_string()), ("n", &count.to_string())])];
+    if let Some(canvas) = view.canvas_view() {
+        parts.push(format!("{:.0}%", canvas.zoom * 100.0));
+    }
+    if let Some(page) = doc.info.pages.get(current) {
+        let inches = |points: f32| format!("{:.2}", points / 72.0).trim_end_matches('0').trim_end_matches('.').to_string();
+        parts.push(crate::i18n::fmt(tl!("{w} × {h} in"), &[("w", &inches(page.width)), ("h", &inches(page.height))]));
+    }
+    parts.push(if doc.dirty { tl!("Unsaved changes") } else { tl!("Saved") }.to_string());
+    ui.horizontal(|ui| {
+        ui.add_space(8.0);
+        ui.spacing_mut().item_spacing.x = 18.0;
+        for part in parts {
+            Text::new(part).role(TypeRole::Caption).shade(Shade::Muted).show(ui);
+        }
+    });
+}
+
+/// The accent line BoldPDF draws along the top of the shown document tab, over the strip upstream draws.
+pub(crate) fn tab_accent(ui: &egui::Ui, rect: egui::Rect) {
+    let [r, g, b, a] = Env::of(ui).tokens.color.accent.solid.0;
+    let line = egui::Rect::from_min_size(rect.left_top() + egui::vec2(2.0, 0.0), egui::vec2((rect.width() - 4.0).max(0.0), 2.0));
+    ui.painter().rect_filled(line, 1.0, egui::Color32::from_rgba_unmultiplied(r, g, b, a));
+}

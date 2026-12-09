@@ -95,6 +95,11 @@ pub(crate) fn strip(app: &mut PdfCraftApp, ui: &mut egui::Ui, place: Place) {
 
     let shown = show_strip_row(ui, place, entries.len(), make_strip, show_strip);
     let Ok(output) = shown else { return };
+    if app.boldpdf_look
+        && let Some((_, rect)) = selected.as_ref().and_then(|shown| output.tab_rects.iter().find(|(key, _)| key == shown))
+    {
+        super::bold_bar::tab_accent(ui, *rect);
+    }
     let group_rects = paint_group_overlays(app, ui, &output.tab_rects);
     let response = output.response.response.clone();
     handle_strip_output(app, ui, place, &entries, output);
