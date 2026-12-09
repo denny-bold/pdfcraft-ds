@@ -163,6 +163,14 @@ impl PdfCraftApp {
         }
     }
 
+    /// BoldPDF's first-start layout ([`side_panels::boldpdf_workspace`]): the rail and the page
+    /// thumbnails at the left, the tools at the right. The desktop app calls this before applying the
+    /// saved settings, so a saved layout still wins; tests keep upstream's arrangement.
+    pub fn use_boldpdf_layout(&mut self) {
+        self.rail_side = craft::behavior::DockSide::Start;
+        self.dock = std::sync::Arc::new(side_panels::boldpdf_workspace());
+    }
+
     /// The app over the desktop's own services, waking `ctx`.
     #[cfg(not(target_arch = "wasm32"))]
     pub fn new(ctx: &egui::Context) -> Self {
@@ -278,12 +286,11 @@ impl PdfCraftApp {
             preferences: None,
             shortcuts: None,
             panes: Default::default(),
-            dock: std::sync::Arc::new(side_panels::default_workspace(craft::behavior::DockSide::Start)),
+            dock: std::sync::Arc::new(side_panels::default_workspace(craft::behavior::DockSide::End)),
             dock_specs: Default::default(),
             dock_shown: Default::default(),
             command_states: Default::default(),
-            // BoldPDF: the side panels and thumbnails at the left, the tools at the right.
-            rail_side: craft::behavior::DockSide::Start,
+            rail_side: craft::behavior::DockSide::End,
             session: Session::new(),
             status_captions_lang: None,
             views: Vec::new(),
