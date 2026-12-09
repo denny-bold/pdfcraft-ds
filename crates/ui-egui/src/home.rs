@@ -155,19 +155,22 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
         .drop_hint(tl!("Files you open in BoldPDF appear here").to_string())
         .section(StartPlace::BeforeRecent, |ui, _| {
             // BoldPDF's header: the BOLD logo, then the app's name and whose it is.
-            Stack::new().label(tl!("Welcome to BoldPDF")).fill_width().surface(SurfaceKind::Raised).pad(Pad::Regular).show(ui, |ui, _| {
-                Row::new().show(ui, |ui, _| {
-                    brand::wordmark(ui, 72.0);
-                    ui.add_space(16.0);
-                    ui.vertical(|ui| {
-                        ui.add_space(8.0);
-                        let _ = Text::new(tl!("Welcome to BoldPDF").to_string()).role(TypeRole::Display).show(ui);
-                        let _ = Text::new(tl!("View, edit, sign and assemble PDFs for Bold Mechanical & Controls Enterprise.").to_string())
-                            .shade(Shade::Muted)
-                            .show(ui);
+            Stack::new().label(tl!("Bold Mechanical & Controls Enterprise")).fill_width().surface(SurfaceKind::Raised).pad(Pad::Regular).show(
+                ui,
+                |ui, _| {
+                    Row::new().show(ui, |ui, _| {
+                        brand::wordmark(ui, 72.0);
+                        ui.add_space(16.0);
+                        ui.vertical(|ui| {
+                            ui.add_space(8.0);
+                            let _ = Text::new(tl!("Welcome to BoldPDF").to_string()).role(TypeRole::Display).show(ui);
+                            let _ = Text::new(tl!("View, edit, sign and assemble PDFs for Bold Mechanical & Controls Enterprise.").to_string())
+                                .shade(Shade::Muted)
+                                .show(ui);
+                        });
                     });
-                });
-            });
+                },
+            );
             Stack::new().label(tl!("Recommended tools")).fill_width().surface(SurfaceKind::Raised).pad(Pad::Regular).show(ui, |ui, _| {
                 let _ = Text::new(tl!("Recommended tools").to_string()).role(TypeRole::Heading).show(ui);
                 recommended_grid(ui, &recommended, &asked);

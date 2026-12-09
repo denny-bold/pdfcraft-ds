@@ -675,8 +675,8 @@ fn app_creator<'a>(
         app.units = pdfcraft_ui_egui::units::Unit::system();
         // The system's reopen-windows choice (macOS) starts the preference; a saved choice replaces it.
         app.reopen_last_session = reopen::system_default();
-        // First start: BoldPDF's layout (thumbnails left, tools right); a saved layout replaces it.
-        app.use_boldpdf_layout();
+        // BoldPDF's theme, and its first-start layout (thumbnails left, tools right); a saved layout replaces it.
+        app.use_boldpdf_look();
         startup_stage(startup_time, "applying preferences");
         let settings = pdfcraft_ui_egui::settings::open();
         app.apply_settings(settings.get());

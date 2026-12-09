@@ -3,7 +3,6 @@
 use craft::behavior::IconId;
 use craft::keymap::CommandRef;
 use craft::menu::ThemeChoice;
-use craft::theme::variant::Tone;
 use craft::theme::{ModeChoice, TypeRole};
 use craft::ui::buttons::IconButton;
 use craft::ui::contract::{Bind, Outcome as _, Props as _, Show as _, ShowContainer as _};
@@ -125,15 +124,15 @@ fn title_bar(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     }
 }
 
-/// The BoldPDF wordmark at the bar's start: the BOLD mark, then "Bold" and, in the accent colour,
-/// "PDF". A product name, so not translated.
+/// The BoldPDF wordmark at the bar's start: the BOLD mark, then "BoldPDF". A product name, so not
+/// translated.
 fn wordmark(ui: &mut egui::Ui) {
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 0.0;
         crate::brand::mark(ui, 22.0);
         ui.add_space(6.0);
-        Text::new("Bold").role(TypeRole::Heading).show(ui);
-        Text::new("PDF").role(TypeRole::Heading).tone(Tone::Accent).show(ui);
+        // One text, so assistive technology reads one name and nothing else in the window is called "Bold".
+        Text::new("BoldPDF").role(TypeRole::Heading).show(ui);
         ui.add_space(10.0);
     });
 }

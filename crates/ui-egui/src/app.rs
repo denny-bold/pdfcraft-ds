@@ -163,10 +163,12 @@ impl PdfCraftApp {
         }
     }
 
-    /// BoldPDF's first-start layout ([`side_panels::boldpdf_workspace`]): the rail and the page
-    /// thumbnails at the left, the tools at the right. The desktop app calls this before applying the
-    /// saved settings, so a saved layout still wins; tests keep upstream's arrangement.
-    pub fn use_boldpdf_layout(&mut self) {
+    /// BoldPDF's look: its theme ([`boldpdf_theme`]) and, for a first start, its layout
+    /// ([`side_panels::boldpdf_workspace`]: the rail and the page thumbnails at the left, the tools at the
+    /// right). The desktop app calls this before applying the saved settings, so a saved layout still
+    /// wins; tests keep upstream's theme and arrangement, which their checks are written against.
+    pub fn use_boldpdf_look(&mut self) {
+        self.boldpdf_look = true;
         self.rail_side = craft::behavior::DockSide::Start;
         self.dock = std::sync::Arc::new(side_panels::boldpdf_workspace());
     }
@@ -300,6 +302,7 @@ impl PdfCraftApp {
             editing_group: None,
             group_title_draft: String::new(),
             rename_draft: None,
+            boldpdf_look: false,
             rename_returned: rename_ui::Returned::default(),
             active: None,
             last_frame_active: None,
@@ -578,7 +581,9 @@ impl PdfCraftApp {
             .density(craft::theme::Size::Comfortable)
             .direction(direction)
             .scale(Scale::new(crate::ui_scale::zoom(self.ui_scale, system, native)));
-        match boldpdf_theme() {
+        // The desktop app draws in BoldPDF's theme (`use_boldpdf_look`); tests keep upstream's Graphite, which
+        // their colour checks are written against.
+        match boldpdf_theme().filter(|_| self.boldpdf_look) {
             Some(def) => root = root.library_theme(def),
             None => {
                 if let Ok(theme) = craft::theme::ThemeId::parse("craft.graphite") {
