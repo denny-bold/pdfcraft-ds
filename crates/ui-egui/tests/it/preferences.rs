@@ -180,3 +180,20 @@ fn preference_rows_apply_live_and_survive_closing() {
         assert!((case.applied)(h.state()), "{}: Escape keeps the change", case.name);
     }
 }
+
+/// BoldPDF's Preferences lists its pages beside the shown one; picking Company and typing a name there reaches the
+/// app at once, as every other row does.
+#[test]
+fn boldpdf_preferences_list_the_company_page_and_its_rows_apply_live() {
+    let mut h = harness();
+    h.state_mut().use_boldpdf_look();
+    h.state_mut().open_preferences();
+    h.run_steps(4);
+    assert!(preferences_shown(&h));
+    for page in ["Company", "Save & export", "OCR", "Print", "Advanced"] {
+        assert!(h.query_by_label(page).is_some(), "the page list shows {page}");
+    }
+    click(&mut h, "Company");
+    type_into(&mut h, "Company name", "Bold Mechanical");
+    assert_eq!(h.state().company.name, "Bold Mechanical");
+}

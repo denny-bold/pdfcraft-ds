@@ -2,6 +2,8 @@
 
 use std::sync::{Arc, Mutex};
 
+mod bold;
+
 use craft::behavior::DockSide;
 use craft::theme::color::{Rgba, Srgba};
 use craft::theme::selection::MotionChoice;
@@ -92,6 +94,8 @@ struct PrefsDraft {
     date_format: String,
     date_language: Option<String>,
     javascript: bool,
+    /// BoldPDF's own pages (Company, Save & export, OCR, Print).
+    bold: bold::BoldDraft,
 }
 
 impl PrefsDraft {
@@ -129,6 +133,7 @@ impl PrefsDraft {
             date_format: app.session.date_format().to_string(),
             date_language: app.session.date_language().map(str::to_string),
             javascript: app.session.javascript(),
+            bold: bold::BoldDraft::from_app(app),
         }
     }
 
@@ -171,6 +176,7 @@ impl PrefsDraft {
             date_format: engine.date_format().to_string(),
             date_language: engine.date_language().map(str::to_string),
             javascript: engine.javascript(),
+            bold: bold::BoldDraft::defaults(),
         }
     }
 }
@@ -212,11 +218,13 @@ impl PdfCraftApp {
         };
         let PreferencesSession { state, draft, selection, host, answers } = &mut session;
         let ctx = ui.ctx().clone();
+        let layout = if self.boldpdf_look { PreferencesLayout::Paged } else { PreferencesLayout::Cards };
         let output = {
             let mut prefs = Prefs::new(self, draft, selection, host, answers, &ctx);
             PreferencesWindow::new(Bind::bound(state))
                 .mode(PreferencesMode::Live)
-                .layout(PreferencesLayout::Cards)
+                // BoldPDF lists the pages beside the shown one, with the search over the list.
+                .layout(layout)
                 // Production applies each row as it changes, and Escape closes the window with the typing kept.
                 .escape_keeps_typing()
                 .remember(SaveKey::new("pdfcraft.preferences"))
@@ -414,6 +422,24 @@ fn date_language_picker_name(ctx: &egui::Context, l: &pdfcraft_engine::dates::Da
 
 impl PreferencesModel for Prefs<'_> {
     fn pages(&self) -> Vec<PageSpec<'_>> {
+        if self.app.boldpdf_look {
+            let b = &self.draft.bold;
+            let mut advanced = self.javascript_page();
+            advanced.title = tl!("Advanced");
+            advanced.keywords = "JavaScript";
+            return vec![
+                self.general_page(),
+                self.appearance_page(),
+                self.documents_page(),
+                b.company_page(),
+                self.comment_page(),
+                self.fill_sign_page(),
+                b.save_page(),
+                b.ocr_page(),
+                b.print_page(),
+                advanced,
+            ];
+        }
         vec![self.general_page(), self.appearance_page(), self.documents_page(), self.comment_page(), self.fill_sign_page(), self.javascript_page()]
     }
 
@@ -496,7 +522,9 @@ impl PreferencesModel for Prefs<'_> {
             }
             ("fill.date_language", PrefValue::Choice(id)) => d.date_language = (id != FOLLOW_ID).then_some(id),
             ("javascript.enable", PrefValue::Bool(v)) => d.javascript = v,
-            _ => {}
+            (key, value) => {
+                d.bold.set(key, value);
+            }
         }
     }
 
@@ -589,7 +617,9 @@ impl PreferencesModel for Prefs<'_> {
                 d.date_language = fresh.date_language;
             }
             "javascript" => d.javascript = fresh.javascript,
-            _ => {}
+            page => {
+                d.bold.reset(page);
+            }
         }
     }
 
@@ -664,6 +694,7 @@ impl PreferencesDraft for Prefs<'_> {
         self.app.ask_to_lock_signatures = d.ask_to_lock_signatures;
 
         self.app.session.set_javascript(d.javascript);
+        d.bold.apply(self.app);
         self.app.apply_selection(std::mem::take(&mut *self.selection));
 
         let defaults = self.app.view_defaults;
