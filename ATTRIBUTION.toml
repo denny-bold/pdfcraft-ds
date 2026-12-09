@@ -1518,6 +1518,17 @@ usage = "Source of the BoldPDF app icon (packaging/icons.py). BMCE trademark, no
 sha256 = "5c13c9f0b5ae2fb18ded1e9d492b76e299dc9f017476cf996c6f4038b53387c8"
 
 [[asset]]
+path = "docs/brand/bold-logo-wordmark.png"
+title = "BOLD logo, wordmark size"
+author = "Bold Mechanical & Controls Enterprise, Inc."
+source = "docs/brand/bold-logo-full.png trimmed and scaled to 720 px wide (2026-12-08)"
+licence = "LicenseRef-BMCE-Trademark"
+licence_file = "docs/brand/LICENSE-brand.txt"
+kind = "logo"
+usage = "Embedded in crates/ui-egui (Home header). BMCE trademark, not open source."
+sha256 = "b234b7315178eb34c5fd99dd3b3d03b4930d8d4e619fe61f9e266bce7322a1e8"
+
+[[asset]]
 path = "assets/app-icon/pdfcraft.svg"
 title = "BoldPDF app icon: pdfcraft.svg"
 author = "Bold Mechanical & Controls Enterprise, Inc. (BOLD logo; tile made by packaging/icons.py)"

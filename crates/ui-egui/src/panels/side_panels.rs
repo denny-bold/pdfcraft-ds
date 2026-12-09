@@ -199,6 +199,28 @@ pub fn default_workspace(rail_side: DockSide) -> Workspace<PanelId> {
     Workspace::new(Layout::new(Some(root), vec![floating]))
 }
 
+/// BoldPDF's arrangement for a first start, as in its mockups: the side-panel rail at the start edge
+/// with the page thumbnails open, the Tools pane at the end edge, and the toolbar floating at the start
+/// of the page area past them. Pair it with the rail at [`DockSide::Start`].
+pub fn boldpdf_workspace() -> Workspace<PanelId> {
+    let pages = SIDE.iter().position(|p| *p == PanelId::Pages).unwrap_or(0);
+    let side = Column::new(vec![Group::new(SIDE.to_vec(), pages)]).with_width(BOLDPDF_SIDE_WIDTH);
+    let (tools, toolbar) = (
+        Column::new(vec![Group::new(vec![PanelId::Tools], 0)]).with_width(TOOLS_WIDTH),
+        Column::new(vec![Group::new(vec![PanelId::Toolbar], 0)]).with_steps(1),
+    );
+    let page = Node::split(Axis::X, SplitSize::Ratio(PAGE_SHARE), Node::tabs(vec![PanelId::Document], 0), Node::dock(DockEdge::End, vec![tools]));
+    let root = Node::split(Axis::X, SplitSize::Ratio(START_SHARE), Node::dock(DockEdge::Start, vec![side]), page);
+    // The page area starts past the rail (one tool column) and the open thumbnails.
+    let rect = egui::Rect::from_min_size(egui::pos2(BOLDPDF_RAIL_WIDTH + BOLDPDF_SIDE_WIDTH + TOOLBAR_INSET, 14.0), egui::vec2(48.0, 400.0));
+    Workspace::new(Layout::new(Some(root), vec![Floating::new(1, toolbar, rect)]))
+}
+
+/// The side-panel rail's width in [`boldpdf_workspace`]: one tool column.
+const BOLDPDF_RAIL_WIDTH: f32 = 52.0;
+/// The open side panel's (the thumbnails') width in [`boldpdf_workspace`].
+const BOLDPDF_SIDE_WIDTH: f32 = 220.0;
+
 /// The floating quick toolbar sits in the left margin of the page area, as production's does. The page area starts where
 /// the Tools pane ends, so the toolbar moves by the pane's width when the pane closes and opens, and stays clear of the
 /// page text. A toolbar the user has dragged elsewhere (not in the strip the pane's edge defines) stays where it is.

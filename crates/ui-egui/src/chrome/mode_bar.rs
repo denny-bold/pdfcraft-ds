@@ -79,7 +79,7 @@ pub(super) fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
                     return;
                 }
                 // The bar lays its parts out along an unbounded row, so the strip takes its natural length (16.3).
-                let strip = TabStrip::new(tl!("Modes")).kind(TabKind::Text).natural_height(true);
+                let strip = TabStrip::new(tl!("Modes")).kind(TabKind::Ribbon).natural_height(true);
                 let strip = match shown {
                     Some(at) => strip.shown(at),
                     None => strip,

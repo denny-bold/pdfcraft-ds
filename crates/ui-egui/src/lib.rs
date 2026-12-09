@@ -271,6 +271,8 @@ pub struct PdfCraftApp {
     pub group_title_draft: String,
     /// The Rename dialog's name being typed.
     pub(crate) rename_draft: Option<rename_ui::RenameDraft>,
+    /// BoldPDF's theme on (the desktop app, through `use_boldpdf_look`), or upstream's Graphite (tests).
+    pub(crate) boldpdf_look: bool,
     /// A name typed in Rename whose "Save and Rename" save did not go through; the dialog opens
     /// again with it on the next frame.
     pub(crate) rename_returned: rename_ui::Returned,
