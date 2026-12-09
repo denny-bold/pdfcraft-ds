@@ -99,6 +99,7 @@ pub use workflows::ocr_verify::{OcrVerify, Phase};
 mod app;
 pub(crate) mod brand;
 pub(crate) mod colour_picker;
+pub mod company;
 pub(crate) mod credits_data;
 pub mod fonts;
 mod frame_guard;
@@ -273,6 +274,8 @@ pub struct PdfCraftApp {
     pub(crate) rename_draft: Option<rename_ui::RenameDraft>,
     /// BoldPDF's theme on (the desktop app, through `use_boldpdf_look`), or upstream's Graphite (tests).
     pub(crate) boldpdf_look: bool,
+    /// The company details Preferences ▸ Company keeps; Header & Footer can type them into a page.
+    pub company: company::Company,
     /// A name typed in Rename whose "Save and Rename" save did not go through; the dialog opens
     /// again with it on the next frame.
     pub(crate) rename_returned: rename_ui::Returned,

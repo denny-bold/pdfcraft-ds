@@ -60,8 +60,8 @@ impl Default for ExportDraft {
     }
 }
 
-const DPIS: [u32; 5] = [72, 96, 150, 300, 600];
-const MIN_SIDES: [u32; 6] = [0, 16, 32, 64, 128, 256];
+pub(crate) const DPIS: [u32; 5] = [72, 96, 150, 300, 600];
+pub(crate) const MIN_SIDES: [u32; 6] = [0, 16, 32, 64, 128, 256];
 const DEFAULT_QUALITY: u8 = 85;
 
 fn min_side_label(n: u32) -> String {

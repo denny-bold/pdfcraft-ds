@@ -926,6 +926,15 @@ impl PdfCraftApp {
         let fields = opening_fields(&self.marks_draft, kind, &units);
         let base = self.marks_draft.clone();
         let heading = title(kind, replace);
+        // BoldPDF: Preferences ▸ Company's details, offered only when they are filled in.
+        let company_buttons: Vec<(String, craft::ui::runtime::env::Label)> = [
+            ("insert.company", tl!("Insert Company Name"), !self.company.name.is_empty()),
+            ("insert.contact", tl!("Insert Company Contact"), !self.company.contact_line().is_empty()),
+        ]
+        .into_iter()
+        .filter(|(.., shown)| *shown)
+        .map(|(id, label, _)| (id.to_string(), label.into()))
+        .collect();
         // Passed inline: a closure made apart from the call gets one lifetime for its argument and result.
         // PLAN: assumed `self.dialogs: DialogHost`, `self.host`/`self.wake` (pdf-hub-w1 note 11)
         let mut dialog = HostedParamDialog::new(ctx, dialog_key(kind), fields, move |fields: &mut DialogFields| {
@@ -940,7 +949,10 @@ impl PdfCraftApp {
                 .previews(true)
                 .ok_enabled(notes.ready)
                 .extra_buttons(if kind == MarkKind::HeaderFooter {
-                    vec![("insert.page".to_string(), tl!("Insert Page Number").into()), ("insert.date".to_string(), tl!("Insert Date").into())]
+                    let mut buttons =
+                        vec![("insert.page".to_string(), tl!("Insert Page Number").into()), ("insert.date".to_string(), tl!("Insert Date").into())];
+                    buttons.extend(company_buttons.iter().cloned());
+                    buttons
                 } else {
                     Vec::new()
                 })
@@ -1032,7 +1044,18 @@ impl PdfCraftApp {
                 }
             });
         }
-        if let Some(action) = action {
+        if let Some(text) = action.as_deref().and_then(|a| match a {
+            "insert.company" => Some(self.company.name.clone()),
+            "insert.contact" => Some(self.company.contact_line()),
+            _ => None,
+        }) {
+            let focused = fields.int("hf.focused").map_or(0, |k| k.clamp(0, 5));
+            let box_key = format!("hf.text.{focused}");
+            let joined = format!("{}{text}", fields.text(&box_key).unwrap_or_default());
+            if let Some(dialog) = self.dialogs.get_mut_by_id::<HostedParamDialog>(id) {
+                dialog.set_field(box_key, FieldValue::Text(joined));
+            }
+        } else if let Some(action) = action {
             let (formats, key): (&[&str], _) = if action == "insert.page" { (&PAGE_FORMATS, "page_format") } else { (&DATE_FORMATS, "date_format") };
             let format = fields.text(key).and_then(|k| k.parse::<usize>().ok()).and_then(|k| formats.get(k));
             let focused = fields.int("hf.focused").map_or(0, |k| k.clamp(0, 5));

@@ -303,6 +303,7 @@ impl PdfCraftApp {
             group_title_draft: String::new(),
             rename_draft: None,
             boldpdf_look: false,
+            company: Default::default(),
             rename_returned: rename_ui::Returned::default(),
             active: None,
             last_frame_active: None,

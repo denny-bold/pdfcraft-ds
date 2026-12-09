@@ -225,6 +225,26 @@ impl Hotbar {
     pub const KEY: &'static str = "hotbar";
 }
 
+/// BoldPDF's own settings: the company details and the export defaults (Preferences ▸ Company, Save & export).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct BoldPdf {
+    pub company_name: Option<String>,
+    pub company_address: Option<String>,
+    pub company_phone: Option<String>,
+    pub company_email: Option<String>,
+    pub company_website: Option<String>,
+    /// `png`, `jpeg` or `tiff`.
+    pub export_format: Option<String>,
+    pub export_dpi: Option<f64>,
+    pub export_min_side: Option<u32>,
+}
+
+impl BoldPdf {
+    /// The table's name in `config.toml`.
+    pub const KEY: &'static str = "boldpdf";
+}
+
 /// The windows to reopen at the next launch.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -252,6 +272,7 @@ pub struct PdfCraftSettings {
     pub recent: Recent,
     pub hotbar: Hotbar,
     pub session: Session,
+    pub boldpdf: BoldPdf,
 }
 
 impl Settings for PdfCraftSettings {
@@ -752,7 +773,7 @@ pub fn import_json(text: &str) -> (PdfCraftSettings, Vec<SectionError>) {
 
     let session = Session { last_session: root.get("last_session").and_then(session_text) };
 
-    (PdfCraftSettings { layout, print, behavior, view, comment, signature, dock, recent, hotbar, session }, errors)
+    (PdfCraftSettings { layout, print, behavior, view, comment, signature, dock, recent, hotbar, session, boldpdf: BoldPdf::default() }, errors)
 }
 
 /// A saved session as the JSON text of the current [`craft::platform::session::Session`]. The last
