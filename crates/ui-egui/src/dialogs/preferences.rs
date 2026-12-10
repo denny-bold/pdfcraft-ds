@@ -308,6 +308,9 @@ struct Prefs<'a> {
     answers: &'a Answers,
     ctx: &'a egui::Context,
     texts: Texts,
+    /// The models the AI page offers for its provider.
+    #[cfg(not(target_arch = "wasm32"))]
+    ai_models: Vec<String>,
 }
 
 impl<'a> Prefs<'a> {
@@ -320,7 +323,20 @@ impl<'a> Prefs<'a> {
         ctx: &'a egui::Context,
     ) -> Self {
         let texts = Texts::new(app, draft, ctx);
-        Self { app, draft, selection, host, answers, ctx, texts }
+        app.ai.poll();
+        #[cfg(not(target_arch = "wasm32"))]
+        let ai_models = app.ai.model_options(draft.bold.ai_provider());
+        Self {
+            app,
+            draft,
+            selection,
+            host,
+            answers,
+            ctx,
+            texts,
+            #[cfg(not(target_arch = "wasm32"))]
+            ai_models,
+        }
     }
 }
 
@@ -434,6 +450,8 @@ impl PreferencesModel for Prefs<'_> {
                 b.company_page(),
                 self.comment_page(),
                 self.fill_sign_page(),
+                #[cfg(not(target_arch = "wasm32"))]
+                b.ai_page(&self.ai_models),
                 b.save_page(),
                 b.ocr_page(),
                 b.print_page(),
@@ -529,6 +547,10 @@ impl PreferencesModel for Prefs<'_> {
     }
 
     fn custom_row(&mut self, ui: &mut Ui, key: &str) -> bool {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(changed) = bold::custom_row(self.app, self.ctx, ui, key, self.draft.bold.ai_provider()) {
+            return changed;
+        }
         if key != "fill.date_pattern" {
             return false;
         }

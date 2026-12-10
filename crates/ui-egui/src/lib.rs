@@ -96,6 +96,7 @@ pub use recovery::AUTOSAVE_SECS;
 pub use workflows::js_dialogs::JsDialog;
 pub use workflows::ocr_verify::{OcrVerify, Phase};
 
+pub mod ai_state;
 mod app;
 pub(crate) mod brand;
 pub(crate) mod colour_picker;
@@ -276,6 +277,8 @@ pub struct PdfCraftApp {
     pub(crate) boldpdf_look: bool,
     /// The company details Preferences ▸ Company keeps; Header & Footer can type them into a page.
     pub company: company::Company,
+    /// The AI provider and model Preferences ▸ AI chose, and the connection test.
+    pub ai: ai_state::AiState,
     /// A name typed in Rename whose "Save and Rename" save did not go through; the dialog opens
     /// again with it on the next frame.
     pub(crate) rename_returned: rename_ui::Returned,

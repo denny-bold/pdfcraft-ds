@@ -238,6 +238,11 @@ pub struct BoldPdf {
     pub export_format: Option<String>,
     pub export_dpi: Option<f64>,
     pub export_min_side: Option<u32>,
+    /// `claude`, `chatgpt` or `gemini`.
+    pub ai_provider: Option<String>,
+    pub ai_model_claude: Option<String>,
+    pub ai_model_chatgpt: Option<String>,
+    pub ai_model_gemini: Option<String>,
 }
 
 impl BoldPdf {

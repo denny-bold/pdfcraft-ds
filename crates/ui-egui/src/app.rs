@@ -304,6 +304,7 @@ impl PdfCraftApp {
             rename_draft: None,
             boldpdf_look: false,
             company: Default::default(),
+            ai: Default::default(),
             rename_returned: rename_ui::Returned::default(),
             active: None,
             last_frame_active: None,
