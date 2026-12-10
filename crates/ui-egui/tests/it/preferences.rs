@@ -190,7 +190,7 @@ fn boldpdf_preferences_list_the_company_page_and_its_rows_apply_live() {
     h.state_mut().open_preferences();
     h.run_steps(4);
     assert!(preferences_shown(&h));
-    for page in ["Company", "Save & export", "OCR", "Print", "Advanced"] {
+    for page in ["Company", "AI", "Save & export", "OCR", "Print", "Advanced"] {
         assert!(h.query_by_label(page).is_some(), "the page list shows {page}");
     }
     click(&mut h, "Company");

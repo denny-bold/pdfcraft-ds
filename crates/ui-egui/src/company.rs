@@ -1,6 +1,8 @@
 //! BoldPDF's own settings: the company details (Preferences ▸ Company), which Header & Footer types into a page,
-//! and the export defaults (Preferences ▸ Save & export), which the Export dialog starts from.
+//! the export defaults (Preferences ▸ Save & export), which the Export dialog starts from, and the AI provider and
+//! models (Preferences ▸ AI; the keys themselves stay in the system keychain).
 
+use pdfcraft_ai::ProviderId;
 use pdfcraft_engine::export::ImageFormat;
 
 use crate::PdfCraftApp;
@@ -69,6 +71,10 @@ impl PdfCraftApp {
             export_format: Some(format_id(e.format).to_string()),
             export_dpi: Some(e.dpi),
             export_min_side: Some(e.min_side),
+            ai_provider: Some(self.ai.provider.id().to_string()),
+            ai_model_claude: Some(self.ai.model(ProviderId::Claude).to_string()),
+            ai_model_chatgpt: Some(self.ai.model(ProviderId::ChatGpt).to_string()),
+            ai_model_gemini: Some(self.ai.model(ProviderId::Gemini).to_string()),
         }
     }
 
@@ -96,6 +102,16 @@ impl PdfCraftApp {
         }
         if let Some(side) = s.export_min_side.filter(|n| crate::export_ui::MIN_SIDES.contains(n)) {
             e.min_side = side;
+        }
+        if let Some(provider) = s.ai_provider.as_deref().and_then(ProviderId::parse) {
+            self.ai.provider = provider;
+        }
+        for (provider, model) in
+            [(ProviderId::Claude, &s.ai_model_claude), (ProviderId::ChatGpt, &s.ai_model_chatgpt), (ProviderId::Gemini, &s.ai_model_gemini)]
+        {
+            if let Some(model) = model {
+                self.ai.set_model(provider, model);
+            }
         }
     }
 }

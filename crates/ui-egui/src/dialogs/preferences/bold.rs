@@ -1,9 +1,10 @@
-//! BoldPDF's Preferences pages: Company, Save & export, OCR and Print. Each row edits a value the app already uses:
-//! the company details Header & Footer types into a page, and the choices the Export, Recognize Text and Print
-//! dialogs open with.
+//! BoldPDF's Preferences pages: Company, AI, Save & export, OCR and Print. Each row edits a value the app already
+//! uses: the company details Header & Footer types into a page, the AI provider and model, and the choices the Export,
+//! Recognize Text and Print dialogs open with.
 
 use craft::ui::contract::Entry;
 use craft::ui::patterns::preferences::{GroupSpec, PageSpec, PrefValue, RowKind, RowSpec};
+use pdfcraft_ai::ProviderId;
 use pdfcraft_engine::export::ImageFormat;
 use pdfcraft_engine::ocr::{EngineChoice, LANGUAGES, OutputMode};
 use pdfcraft_engine::print::names as print_names;
@@ -17,6 +18,11 @@ pub(super) const COMPANY: &str = "company";
 pub(super) const SAVE: &str = "save";
 pub(super) const OCR: &str = "ocr";
 pub(super) const PRINT: &str = "print";
+pub(super) const AI: &str = "ai";
+
+/// The longest API key the key field takes; real keys are a few hundred characters at most.
+#[cfg(not(target_arch = "wasm32"))]
+const MAX_KEY_CHARS: usize = 400;
 
 /// A plain page made of `groups`.
 fn page<'a>(id: &'a str, title: &'a str, groups: Vec<GroupSpec<'a>>) -> PageSpec<'a> {
@@ -45,19 +51,34 @@ pub(super) struct BoldDraft {
     print_grayscale: bool,
     print_collate: bool,
     print_content: Content,
+    ai_provider: ProviderId,
+    /// The model chosen for each provider, in [`ProviderId::ALL`]'s order.
+    ai_models: [String; 3],
 }
 
 impl BoldDraft {
     pub(super) fn from_app(app: &PdfCraftApp) -> Self {
-        Self::of(&app.company, &app.export_draft, &app.ocr_draft, &app.print_draft)
+        Self::of(&app.company, &app.export_draft, &app.ocr_draft, &app.print_draft, &app.ai)
     }
 
     /// The values a fresh install starts with.
     pub(super) fn defaults() -> Self {
-        Self::of(&Company::default(), &Default::default(), &Default::default(), &Default::default())
+        Self::of(&Company::default(), &Default::default(), &Default::default(), &Default::default(), &Default::default())
     }
 
-    fn of(company: &Company, e: &crate::export_ui::ExportDraft, o: &crate::ocr_ui::OcrDraft, p: &crate::PrintDraft) -> Self {
+    /// The provider the AI page shows.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(super) fn ai_provider(&self) -> ProviderId {
+        self.ai_provider
+    }
+
+    fn of(
+        company: &Company,
+        e: &crate::export_ui::ExportDraft,
+        o: &crate::ocr_ui::OcrDraft,
+        p: &crate::PrintDraft,
+        ai: &crate::ai_state::AiState,
+    ) -> Self {
         Self {
             company: company.clone(),
             export_format: e.format,
@@ -76,6 +97,8 @@ impl BoldDraft {
             print_grayscale: p.grayscale,
             print_collate: p.collate,
             print_content: p.content,
+            ai_provider: ai.provider,
+            ai_models: ProviderId::ALL.map(|provider| ai.model(provider).to_string()),
         }
     }
 
@@ -112,6 +135,10 @@ impl BoldDraft {
         p.grayscale = self.print_grayscale;
         p.collate = self.print_collate;
         p.content = self.print_content;
+        app.ai.provider = self.ai_provider;
+        for (provider, model) in ProviderId::ALL.into_iter().zip(&self.ai_models) {
+            app.ai.set_model(provider, model);
+        }
     }
 
     /// Takes the value a row edited; `false` when `key` is not one of these pages' rows.
@@ -146,6 +173,12 @@ impl BoldDraft {
             ("print.grayscale", PrefValue::Bool(v)) => self.print_grayscale = v,
             ("print.collate", PrefValue::Bool(v)) => self.print_collate = v,
             ("print.content", PrefValue::Choice(id)) => self.print_content = print_names::parse_content(&id).unwrap_or(self.print_content),
+            ("ai.provider", PrefValue::Choice(id)) => self.ai_provider = ProviderId::parse(&id).unwrap_or(self.ai_provider),
+            ("ai.model", PrefValue::Choice(id)) => {
+                if let Some(slot) = ProviderId::ALL.iter().position(|p| *p == self.ai_provider).and_then(|i| self.ai_models.get_mut(i)) {
+                    *slot = id;
+                }
+            }
             _ => return false,
         }
         true
@@ -177,6 +210,10 @@ impl BoldDraft {
                 self.print_grayscale = fresh.print_grayscale;
                 self.print_collate = fresh.print_collate;
                 self.print_content = fresh.print_content;
+            }
+            AI => {
+                self.ai_provider = fresh.ai_provider;
+                self.ai_models = fresh.ai_models;
             }
             _ => return false,
         }
@@ -295,6 +332,84 @@ impl BoldDraft {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+impl BoldDraft {
+    /// The AI page. `models` are the model ids to offer for the shown provider ([`crate::ai_state::AiState::model_options`]).
+    pub(super) fn ai_page<'a>(&'a self, models: &'a [String]) -> PageSpec<'a> {
+        let providers = ProviderId::ALL.into_iter().map(|p| Entry::new(p.id(), p.label().to_string())).collect();
+        let chosen = ProviderId::ALL.iter().position(|p| *p == self.ai_provider).and_then(|i| self.ai_models.get(i)).map_or("", String::as_str);
+        let models = models.iter().map(|m| Entry::new(m.as_str(), m.clone())).collect();
+        let rows = vec![
+            RowSpec::new("ai.provider", tl!("Provider"), RowKind::choice(self.ai_provider.id(), providers)),
+            RowSpec::new("ai.key", tl!("API key"), RowKind::Custom).help(tl!(
+                "Paste a key from your account with the provider, then Save. It is kept in the system keychain, not in BoldPDF's settings."
+            )),
+            RowSpec::new("ai.model", tl!("Model"), RowKind::choice(chosen, models)).help(tl!("Test connection lists the models your key can use.")),
+            RowSpec::new("ai.test", tl!("Connection"), RowKind::Custom),
+        ];
+        page(AI, "AI", vec![GroupSpec::new(None, rows)])
+            .footnote(tl!(
+                "Nothing is sent until you use an AI feature. Then the text of the document goes to the chosen provider, under your account's terms with them."
+            ))
+            .keywords(tl!("Claude, ChatGPT, Gemini, Anthropic, OpenAI, Google, API key"))
+    }
+}
+
+/// Draws the AI page's own rows: the key field and the connection test. `None` when `key` is not one of them.
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn custom_row(app: &mut PdfCraftApp, ctx: &egui::Context, ui: &mut egui::Ui, key: &str, provider: ProviderId) -> Option<bool> {
+    use craft::theme::variant::{Tone, Variant};
+    use craft::ui::buttons::Button;
+    use craft::ui::contract::{Bind, Props as _, Show as _};
+    use craft::ui::notices::{Notice, NoticeLayout};
+    use craft::ui::runtime::env::Label;
+    use craft::ui::text::TextField;
+    match key {
+        "ai.key" => {
+            let saved = app.ai.key_saved(provider);
+            ui.horizontal(|ui| {
+                TextField::new(tl!("API key"), Bind::bound(&mut app.ai.key_input)).masked().limit(MAX_KEY_CHARS).show(ui);
+                let typed = !app.ai.key_input.trim().is_empty();
+                if Button::new(tl!("Save key")).enabled(typed).show(ui).clicked() {
+                    app.ai.save_key(provider);
+                }
+                if matches!(saved, Ok(true)) && Button::new(tl!("Remove key")).show(ui).clicked() {
+                    app.ai.remove_key(provider);
+                }
+                if Button::new(tl!("Get a key")).variant(Variant::GHOST).show(ui).clicked() {
+                    app.open_url(provider.keys_url());
+                }
+            });
+            let (tone, line) = match app.ai.key_saved(provider) {
+                Ok(true) => (Tone::Good, tl!("A key is saved for this provider.").to_string()),
+                Ok(false) => (Tone::Info, tl!("No key saved for this provider yet.").to_string()),
+                Err(e) => (Tone::Bad, e),
+            };
+            Notice::new(tone, Label::from(line)).layout(NoticeLayout::Inline).show(ui);
+            Some(false)
+        }
+        "ai.test" => {
+            let testing = app.ai.testing(provider);
+            if Button::new(tl!("Test connection")).enabled(!testing).show(ui).clicked() {
+                app.ai.start_test(provider, ctx);
+            }
+            let line = if app.ai.testing(provider) {
+                Some((Tone::Info, tl!("Testing…").to_string()))
+            } else {
+                app.ai.status(provider).map(|s| match s {
+                    Ok(m) => (Tone::Good, m.clone()),
+                    Err(e) => (Tone::Bad, e.clone()),
+                })
+            };
+            if let Some((tone, line)) = line {
+                Notice::new(tone, Label::from(line)).layout(NoticeLayout::Inline).show(ui);
+            }
+            Some(false)
+        }
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -315,6 +430,19 @@ mod tests {
         assert_ne!(app.ocr_draft.deskew, before.0);
         assert_ne!(app.print_draft.grayscale, before.1);
         assert_eq!(app.print_draft.duplex, Some(Duplex::LongEdge));
+    }
+
+    /// Choosing a provider and a model on the AI page is what the app uses, and each provider keeps its own model.
+    #[test]
+    fn ai_provider_and_model_choices_reach_the_app() {
+        let mut app = PdfCraftApp::for_unit_tests();
+        let mut draft = BoldDraft::from_app(&app);
+        assert!(draft.set("ai.provider", PrefValue::Choice("gemini".into())));
+        assert!(draft.set("ai.model", PrefValue::Choice("gemini-3.1-pro-preview".into())));
+        draft.apply(&mut app);
+        assert_eq!(app.ai.provider, ProviderId::Gemini);
+        assert_eq!(app.ai.model(ProviderId::Gemini), "gemini-3.1-pro-preview");
+        assert_eq!(app.ai.model(ProviderId::Claude), ProviderId::Claude.default_model(), "the other providers keep theirs");
     }
 
     /// Reset Section puts a page back to a fresh install's values, and leaves the other pages alone.

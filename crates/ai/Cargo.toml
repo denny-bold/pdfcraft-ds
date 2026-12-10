@@ -1,0 +1,24 @@
+[package]
+name = "pdfcraft-ai"
+description = "AI assistant connections: Claude, ChatGPT and Gemini over their HTTP APIs, with API keys in the OS keychain"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde_json.workspace = true
+thiserror.workspace = true
+zeroize = { workspace = true, features = ["alloc"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+# HTTPS client; already in the tree through craft's update check (craft-update) and craft-ai.
+ureq = { version = "3", features = ["json"] }
+# Windows Credential Manager, the macOS Keychain and the Secret Service, behind one API; the same crates
+# craft-suite-account uses for the suite's sign-in token.
+keyring = "4.2"
+keyring-core = "1"
