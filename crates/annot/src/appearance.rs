@@ -53,6 +53,7 @@ use crate::{Document, NOTE_SIZE, Rgb, n};
 
 mod symbols;
 
+pub use symbols::REVIEW_DISCLAIMER;
 pub(crate) use symbols::display_stamp;
 use symbols::{CAPTION_SIZE, attach_icon, ellipse, line_caption, line_layout, note_icon, stamp};
 
@@ -1389,6 +1390,9 @@ fn draw_stamp(context: &AppearanceContext<'_>, mut drawing: AppearanceDrawing) -
             }
             let kind = crate::StampKind::from_name(other)?;
             let by = d.get(b"PCByLine").and_then(|o| o.as_string()).map(PdfString::to_text);
+            if kind.group() == crate::StampGroup::Review {
+                return Some(turned(symbols::review_stamp(kind, draw, stroke.unwrap_or(kind.color()), by.as_deref(), opacity, res)));
+            }
             let sign_here = kind.group() == crate::StampGroup::SignHere;
             return Some(turned(stamp(kind.label(), sign_here, draw, stroke.unwrap_or(kind.color()), by.as_deref(), opacity, res)));
         }

@@ -14366,6 +14366,26 @@ fn stamp_lines_fill_in_the_name_date_and_time() {
     assert_eq!(s.stamp_line(&"{date}".repeat(100), "Ada").chars().count(), MAX_STAMP_LINE);
 }
 
+/// A BMCE review stamp's fields: the reviewer and today's date filled in, empty fields left as
+/// blanks to write on, and over-long input cut like any stamp line.
+#[test]
+fn review_stamp_lines_fill_in_reviewer_and_date_and_leave_blanks() {
+    let s = Session::new().with_clock(|| 1_700_000_000);
+    let lines = s.review_stamp_lines(" Ada ", "", "SUB-030", "");
+    let fields: Vec<&str> = lines.lines().collect();
+    assert_eq!(fields.len(), 4, "{lines}");
+    assert!(fields[0].ends_with("Ada"), "{lines}");
+    assert!(fields[1].contains("Nov 14, 2023"), "today's date: {lines}");
+    assert!(fields[2].contains("____"), "an empty project number is a blank: {lines}");
+    assert!(fields[3].ends_with("SUB-030"), "{lines}");
+    let long = s.review_stamp_lines(&"x".repeat(1000), "", "", &"y ".repeat(1000));
+    assert!(long.lines().next().is_some_and(|l| l.chars().count() <= MAX_STAMP_LINE + "Reviewer: ".len()), "cut to a stamp line");
+    assert!(long.lines().nth(4).is_some_and(|d| d.chars().count() <= crate::MAX_REVIEW_DISCLAIMER), "the disclaimer is cut too");
+    // A disclaimer is the fifth line, on one line however it was typed.
+    let with = s.review_stamp_lines("Ada", "", "", "Reviewed for\n general   conformance only.");
+    assert_eq!(with.lines().nth(4), Some("Reviewed for general conformance only."), "{with}");
+}
+
 /// A custom stamp's line keeps Western European letters (#1741): the appearance holds them as
 /// WinAnsi bytes. A lossy UTF-8 round trip once turned them into replacement characters.
 #[test]

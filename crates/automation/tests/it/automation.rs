@@ -7465,6 +7465,47 @@ fn stamps_through_tools() {
     assert!(matches!(a.call("stamp_custom", &json!({ "doc": doc, "page": 1, "path": "nope.png", "at": [1, 1] })), Err(ToolError::Failed(_))));
 }
 
+/// BMCE review stamps through the tool: the chosen action, the reviewer and the project and
+/// submittal numbers end up on the page; the action name is matched however it is written, the
+/// same word without `review` is still the standard stamp, and `review` with `dynamic` is refused.
+#[test]
+fn review_stamps_through_tools() {
+    let dir = workdir("review_stamps");
+    let mut a = auto(&dir);
+    // A letter page, so the whole card is on the page.
+    let doc = ok(&mut a, "doc_create", json!({ "from": "blank", "width": 612, "height": 792 }))["doc"].as_u64().unwrap();
+    ok(
+        &mut a,
+        "comment_add",
+        json!({ "doc": doc, "page": 1, "type": "stamp", "stamp": "revise_resubmit", "review": true, "at": [306, 200], "author": "Ada", "project": "2026-114", "submittal": "SUB-030" }),
+    );
+    let text = page_text(&mut a, doc)[0].clone();
+    for want in ["SUBMITTAL REVIEW", "Revise & Resubmit", "Reviewer: Ada", "Project No.: 2026-114", "Submittal No.: SUB-030"] {
+        assert!(text.contains(want), "{want} in {text}");
+    }
+    ok(&mut a, "comment_add", json!({ "doc": doc, "page": 1, "type": "stamp", "stamp": "Approved as Noted", "review": true, "at": [306, 500] }));
+    assert!(page_text(&mut a, doc)[0].contains("Project No.: ____"), "an absent project number is a blank");
+    ok(
+        &mut a,
+        "comment_add",
+        json!({ "doc": doc, "page": 1, "type": "stamp", "stamp": "rejected", "review": true, "at": [306, 680], "disclaimer": "BMCE review covers general conformance only." }),
+    );
+    assert!(page_text(&mut a, doc)[0].contains("BMCE review covers general conformance only."), "the company's own disclaimer");
+    // Without `review`, "approved" is the standard stamp, not a review card.
+    let other = ok(&mut a, "doc_open", json!({ "path": "a.pdf" }))["doc"].as_u64().unwrap();
+    ok(&mut a, "comment_add", json!({ "doc": other, "page": 1, "type": "stamp", "stamp": "approved", "at": [100, 100] }));
+    let text = page_text(&mut a, other)[0].clone();
+    assert!(text.contains("APPROVED") && !text.contains("SUBMITTAL REVIEW"), "{text}");
+    assert!(matches!(
+        a.call("comment_add", &json!({ "doc": doc, "page": 1, "type": "stamp", "stamp": "approved", "review": true, "dynamic": true, "at": [1, 1] })),
+        Err(ToolError::InvalidArgs(_))
+    ));
+    assert!(matches!(
+        a.call("comment_add", &json!({ "doc": doc, "page": 1, "type": "stamp", "stamp": "sign here", "review": true, "at": [1, 1] })),
+        Err(ToolError::InvalidArgs(_))
+    ));
+}
+
 /// #4077: a PDF page placed at a given width (a text column, 483 pt) through `rect`, fitted
 /// inside it keeping its shape and centred, and still vector (its text is text).
 #[test]

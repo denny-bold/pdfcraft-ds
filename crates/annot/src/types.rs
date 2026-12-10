@@ -176,18 +176,34 @@ pub enum StampKind {
     DynReceived,
     DynReviewed,
     DynRevised,
+    // BMCE submittal review: the action checked on a review card with reviewer, date, project and
+    // submittal fields (the by-line, one field per line) and a short disclaimer.
+    ReviewApproved,
+    ReviewApprovedAsNoted,
+    ReviewReviseResubmit,
+    ReviewRejected,
+    ReviewNoExceptions,
+    ReviewForRecord,
 }
 
 /// The palette's sections.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StampGroup {
+    /// BMCE submittal review stamps.
+    Review,
     Dynamic,
     SignHere,
     StandardBusiness,
 }
 
 impl StampKind {
-    pub const ALL: [StampKind; 22] = [
+    pub const ALL: [StampKind; 28] = [
+        StampKind::ReviewApproved,
+        StampKind::ReviewApprovedAsNoted,
+        StampKind::ReviewReviseResubmit,
+        StampKind::ReviewRejected,
+        StampKind::ReviewNoExceptions,
+        StampKind::ReviewForRecord,
         StampKind::DynApproved,
         StampKind::DynConfidential,
         StampKind::DynReceived,
@@ -215,6 +231,9 @@ impl StampKind {
     pub fn group(self) -> StampGroup {
         use StampKind::*;
         match self {
+            ReviewApproved | ReviewApprovedAsNoted | ReviewReviseResubmit | ReviewRejected | ReviewNoExceptions | ReviewForRecord => {
+                StampGroup::Review
+            }
             DynApproved | DynConfidential | DynReceived | DynReviewed | DynRevised => StampGroup::Dynamic,
             Accepted | InitialHere | Rejected | SignHere | Witness => StampGroup::SignHere,
             _ => StampGroup::StandardBusiness,
@@ -225,7 +244,11 @@ impl StampKind {
     pub fn label(self) -> &'static str {
         use StampKind::*;
         match self {
-            Approved | DynApproved => "APPROVED",
+            Approved | DynApproved | ReviewApproved => "APPROVED",
+            ReviewApprovedAsNoted => "APPROVED AS NOTED",
+            ReviewReviseResubmit => "REVISE & RESUBMIT",
+            ReviewNoExceptions => "NO EXCEPTIONS TAKEN",
+            ReviewForRecord => "FOR RECORD ONLY",
             Completed => "COMPLETED",
             Confidential | DynConfidential => "CONFIDENTIAL",
             Draft => "DRAFT",
@@ -239,7 +262,7 @@ impl StampKind {
             Void => "VOID",
             Accepted => "ACCEPTED",
             InitialHere => "INITIAL HERE",
-            Rejected => "REJECTED",
+            Rejected | ReviewRejected => "REJECTED",
             SignHere => "SIGN HERE",
             Witness => "WITNESS",
             DynReceived => "RECEIVED",
@@ -274,6 +297,12 @@ impl StampKind {
             DynReceived => "PCDynReceived",
             DynReviewed => "PCDynReviewed",
             DynRevised => "PCDynRevised",
+            ReviewApproved => "BMCEReviewApproved",
+            ReviewApprovedAsNoted => "BMCEReviewApprovedAsNoted",
+            ReviewReviseResubmit => "BMCEReviewReviseResubmit",
+            ReviewRejected => "BMCEReviewRejected",
+            ReviewNoExceptions => "BMCEReviewNoExceptions",
+            ReviewForRecord => "BMCEReviewForRecord",
         }
     }
 
@@ -285,8 +314,11 @@ impl StampKind {
     pub fn color(self) -> Rgb {
         use StampKind::*;
         match self {
-            Approved | Completed | Final | Accepted | DynApproved | DynReceived | DynReviewed => [0.13, 0.55, 0.13],
-            NotApproved | Rejected | Void | Confidential | NotForPublicRelease | DynConfidential => [0.80, 0.10, 0.10],
+            Approved | Completed | Final | Accepted | DynApproved | DynReceived | DynReviewed | ReviewApproved | ReviewNoExceptions => {
+                [0.13, 0.55, 0.13]
+            }
+            NotApproved | Rejected | Void | Confidential | NotForPublicRelease | DynConfidential | ReviewRejected => [0.80, 0.10, 0.10],
+            ReviewApprovedAsNoted | ReviewReviseResubmit => [0.80, 0.45, 0.02],
             SignHere | InitialHere | Witness => [0.85, 0.35, 0.05],
             _ => [0.10, 0.30, 0.70],
         }
@@ -294,12 +326,29 @@ impl StampKind {
 
     /// The stamp's size (points) for its label, as placed with a click.
     pub fn size(self) -> (f64, f64) {
+        if self.group() == StampGroup::Review {
+            return REVIEW_STAMP_SIZE;
+        }
         let w = appearance::text_width(self.label(), 16.0) * 1.12 + 24.0;
         let h = if self.group() == StampGroup::Dynamic { 42.0 } else { 30.0 };
         let w = if self.group() == StampGroup::SignHere { w + 14.0 } else { w };
         (w.max(80.0), h)
     }
 }
+
+/// A review stamp's size in points, as placed with a click: room for the six actions, the four
+/// fields and the disclaimer at a readable size on a letter or tabloid sheet.
+pub const REVIEW_STAMP_SIZE: (f64, f64) = (216.0, 144.0);
+
+/// The review actions in the order a review card lists them.
+pub const REVIEW_ACTIONS: [StampKind; 6] = [
+    StampKind::ReviewNoExceptions,
+    StampKind::ReviewApproved,
+    StampKind::ReviewApprovedAsNoted,
+    StampKind::ReviewReviseResubmit,
+    StampKind::ReviewRejected,
+    StampKind::ReviewForRecord,
+];
 
 /// A line ending (`/LE`): the ten styles in ISO 32000-2 Table 217.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

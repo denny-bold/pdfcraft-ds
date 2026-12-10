@@ -95,6 +95,8 @@ pub(crate) struct StampPress {
 pub struct StampTool<'a> {
     choice: StampChoice,
     by_line: String,
+    review_lines: String,
+    review_numbers: Option<(String, String)>,
     line: Option<String>,
     author: String,
     map: &'a PageMap<'a>,
@@ -115,7 +117,16 @@ impl<'a> StampTool<'a> {
         map: &'a PageMap<'a>,
         press: &'a mut Option<StampPress>,
     ) -> Self {
-        Self { choice, by_line, line, author, map, press, placed: None }
+        Self { choice, by_line, review_lines: String::new(), review_numbers: None, line, author, map, press, placed: None }
+    }
+
+    /// The fields a BMCE review stamp shows, one per line (the session fills them in for now), and
+    /// the project and submittal numbers it saves in the document (`None`: the document doesn't
+    /// allow changes, so only the stamp is added).
+    pub(crate) fn review_lines(mut self, lines: String, numbers: Option<(String, String)>) -> Self {
+        self.review_lines = lines;
+        self.review_numbers = numbers;
+        self
     }
 
     /// The edit a click placed, once; the canvas applies it.
@@ -134,15 +145,35 @@ impl<'a> StampTool<'a> {
                 let a = info.view_to_user((f64::from(vx) - w / 2.0) as f32, (f64::from(vy) - h / 2.0) as f32);
                 let b = info.view_to_user((f64::from(vx) + w / 2.0) as f32, (f64::from(vy) + h / 2.0) as f32);
                 let rect = [f64::from(a[0].min(b[0])), f64::from(a[1].min(b[1])), f64::from(a[0].max(b[0])), f64::from(a[1].max(b[1]))];
-                let by = (kind.group() == StampGroup::Dynamic).then(|| self.by_line.clone());
+                let by = match kind.group() {
+                    StampGroup::Dynamic => Some(self.by_line.clone()),
+                    StampGroup::Review => Some(self.review_lines.clone()),
+                    _ => None,
+                };
+                // A review stamp's comment text says what it says, for the comment list and search.
+                let contents = match (&by, kind.group()) {
+                    (Some(fields), StampGroup::Review) => format!("{} — {}", kind.label(), fields.lines().collect::<Vec<_>>().join("; ")),
+                    _ => String::new(),
+                };
                 let shape = Shape::Stamp { rect, stamp: *kind, by };
-                Some(Edit::AddAnnotation(NewAnnotation {
-                    page,
-                    style: Style::default_for(&shape),
-                    shape,
-                    contents: String::new(),
-                    author: self.author.clone(),
-                }))
+                let stamp =
+                    Edit::AddAnnotation(NewAnnotation { page, style: Style::default_for(&shape), shape, contents, author: self.author.clone() });
+                // A review stamp also saves its numbers in the document, as one undo step.
+                let saves: Vec<Edit> = match (&self.review_numbers, kind.group()) {
+                    (Some((project, submittal)), StampGroup::Review) => {
+                        [(pdfcraft_engine::REVIEW_PROJECT_KEY, project), (pdfcraft_engine::REVIEW_SUBMITTAL_KEY, submittal)]
+                            .into_iter()
+                            .filter(|(_, value)| !value.is_empty())
+                            .map(|(key, value)| Edit::SetInfo { key: key.to_string(), value: value.clone() })
+                            .collect()
+                    }
+                    _ => Vec::new(),
+                };
+                if saves.is_empty() {
+                    Some(stamp)
+                } else {
+                    Some(Edit::Batch { label: "Add stamp".into(), edits: std::iter::once(stamp).chain(saves).collect() })
+                }
             }
             StampChoice::Custom(stamp) => Some(Edit::AddCustomStamp {
                 page,

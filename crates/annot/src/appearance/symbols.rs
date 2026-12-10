@@ -532,3 +532,157 @@ pub(super) fn note_icon(name: &str, col: Rgb) -> String {
     }
     s
 }
+
+/// The plain-text disclaimer every BMCE review stamp carries.
+pub const REVIEW_DISCLAIMER: &str = "Review is for general conformance with the design concept and contract documents only. The \
+contractor remains responsible for dimensions, quantities, coordination and compliance.";
+
+/// A review action as the card lists it, in title case.
+fn review_title(kind: crate::StampKind) -> &'static str {
+    use crate::StampKind::*;
+    match kind {
+        ReviewNoExceptions => "No Exceptions Taken",
+        ReviewApproved => "Approved",
+        ReviewApprovedAsNoted => "Approved as Noted",
+        ReviewReviseResubmit => "Revise & Resubmit",
+        ReviewRejected => "Rejected",
+        _ => "For Record Only",
+    }
+}
+
+/// A BMCE submittal review stamp: a card with the company header, the six review actions with
+/// `kind` checked, the fields in `by` (one per line: reviewer, date, project, submittal; blanks
+/// to fill in by hand when absent) and the disclaimer. Laid out for [`crate::REVIEW_STAMP_SIZE`]
+/// and scaled to `rect`, so a resized stamp keeps its proportions.
+pub(super) fn review_stamp(kind: crate::StampKind, rect: [f64; 4], col: Rgb, by: Option<&str>, opacity: f64, mut res: Dict) -> Stream {
+    let [x0, y0, x1, y1] = rect;
+    let (w, h) = (x1 - x0, y1 - y0);
+    let (base_w, base_h) = crate::REVIEW_STAMP_SIZE;
+    // One unit is a point of the stamp at its natural size; text and spacing scale with it.
+    let u = (w / base_w).min(h / base_h).max(0.01);
+    let ink: Rgb = [0.18, 0.18, 0.2];
+    let pad = 6.0 * u;
+    let inner = (w - 2.0 * pad).max(1.0);
+    let mut c = String::new();
+    if opacity < 1.0 {
+        c.push_str("/GS0 gs\n");
+    }
+    // The card: a light tint inside a frame in the action's colour.
+    let lw = 1.4 * u;
+    let tint = col.map(|v| 1.0 - (1.0 - v) * 0.08);
+    c.push_str(&format!("{}{}{} w\n{} {} {} {} re B\n", rg(tint), rg_stroke(col), n(lw), n(x0 + lw / 2.0), n(y0 + lw / 2.0), n(w - lw), n(h - lw)));
+    // Text runs: (bold, size, colour, x, y, text), sized down to fit `room` when wider.
+    let mut runs: Vec<(bool, f64, Rgb, f64, f64, String)> = Vec::new();
+    let fit = |text: &str, bold: bool, size: f64, room: f64| {
+        let width = if bold { super::text_width_in(pdfcraft_fonts::Std14::HelveticaBold, text, size) } else { text_width(text, size) };
+        if width > room && width > 0.0 { size * room / width } else { size }
+    };
+    let width_of = |text: &str, bold: bool, size: f64| {
+        if bold { super::text_width_in(pdfcraft_fonts::Std14::HelveticaBold, text, size) } else { text_width(text, size) }
+    };
+    // Header: the company, then what the card is.
+    let company = "BOLD MECHANICAL & CONTROLS ENT.";
+    let s = fit(company, true, 9.5 * u, inner);
+    let mut y = y1 - pad - s * 0.78;
+    runs.push((true, s, col, x0 + (w - width_of(company, true, s)) / 2.0, y, company.to_string()));
+    let title = "SUBMITTAL REVIEW";
+    let s = 6.2 * u;
+    y -= 8.6 * u;
+    runs.push((true, s, ink, x0 + (w - width_of(title, true, s)) / 2.0, y, title.to_string()));
+    y -= 4.4 * u;
+    let rule = |c: &mut String, y: f64| {
+        c.push_str(&format!("{}{} w\n{} {} m {} {} l S\n", rg_stroke(col), n(0.6 * u), n(x0 + pad), n(y), n(x1 - pad), n(y)))
+    };
+    rule(&mut c, y);
+    // The actions: two columns of three, a box each, `kind`'s checked.
+    let box_size = 6.4 * u;
+    let column = inner / 2.0;
+    let row_h = 10.4 * u;
+    let top = y - 3.2 * u;
+    for (i, action) in crate::REVIEW_ACTIONS.iter().enumerate() {
+        let (col_i, row_i) = (i / 3, i % 3);
+        let bx = x0 + pad + column * col_i as f64;
+        let by_ = top - row_h * (row_i as f64 + 1.0) + (row_h - box_size) / 2.0;
+        let checked = *action == kind;
+        c.push_str(&format!(
+            "{}{} w\n{} {} {} {} re S\n",
+            rg_stroke(if checked { col } else { ink }),
+            n(0.7 * u),
+            n(bx),
+            n(by_),
+            n(box_size),
+            n(box_size)
+        ));
+        if checked {
+            // A check mark inside the box.
+            c.push_str(&format!(
+                "{}{} w 1 J 1 j\n{} {} m {} {} l {} {} l S\n",
+                rg_stroke(col),
+                n(1.3 * u),
+                n(bx + box_size * 0.18),
+                n(by_ + box_size * 0.52),
+                n(bx + box_size * 0.42),
+                n(by_ + box_size * 0.22),
+                n(bx + box_size * 0.86),
+                n(by_ + box_size * 0.86)
+            ));
+        }
+        let label = review_title(*action);
+        let room = column - box_size - 4.0 * u;
+        let s = fit(label, checked, 6.6 * u, room);
+        runs.push((checked, s, if checked { col } else { ink }, bx + box_size + 2.6 * u, by_ + (box_size - s * 0.72) / 2.0, label.to_string()));
+    }
+    y = top - row_h * 3.0 - 2.6 * u;
+    rule(&mut c, y);
+    // The fields, two to a row: what the by-line gives, else a blank to write on.
+    let given: Vec<&str> = by.map(|b| b.lines().map(str::trim).filter(|l| !l.is_empty()).collect()).unwrap_or_default();
+    let defaults = ["Reviewer: ____________", "Date: ____________", "Project No.: ________", "Submittal No.: ______"];
+    for (i, default) in defaults.iter().enumerate() {
+        let text = given.get(i).copied().unwrap_or(default);
+        let (col_i, row_i) = (i % 2, i / 2);
+        let s = fit(text, false, 6.2 * u, column - 3.0 * u);
+        let fy = y - 8.4 * u - row_i as f64 * 8.6 * u;
+        runs.push((false, s, ink, x0 + pad + column * col_i as f64, fy, text.to_string()));
+    }
+    // A signature line across the card, for a reviewer who signs the printed review.
+    let label = "Signature:";
+    let s = 6.2 * u;
+    let sy = y - 8.4 * u - 2.0 * 8.6 * u - 7.0 * u;
+    runs.push((false, s, ink, x0 + pad, sy, label.to_string()));
+    let from = x0 + pad + width_of(label, false, s) + 3.0 * u;
+    c.push_str(&format!("{}{} w\n{} {} m {} {} l S\n", rg_stroke(ink), n(0.5 * u), n(from), n(sy - 1.0 * u), n(x1 - pad), n(sy - 1.0 * u)));
+    // The disclaimer (the by-line's fifth line, else the default), wrapped across the bottom in at
+    // most three lines: a longer one is set smaller until it fits.
+    let disclaimer = given.get(4).copied().filter(|d| !d.is_empty()).unwrap_or(REVIEW_DISCLAIMER);
+    let mut s = 4.5 * u;
+    let mut lines = super::wrap(disclaimer, s, inner);
+    while lines.len() > 3 && s > 2.5 * u {
+        s *= 0.9;
+        lines = super::wrap(disclaimer, s, inner);
+    }
+    for (i, line) in lines.iter().take(3).enumerate() {
+        let ly = y0 + pad + (2.0 - i as f64).max(0.0) * s * 1.18;
+        runs.push((false, s, ink, x0 + pad, ly, line.clone()));
+    }
+    let mut out = c.into_bytes();
+    out.extend_from_slice(b"BT\n");
+    for (bold, size, colour, x, y, text) in &runs {
+        out.extend(format!("{}/{} {} Tf\n1 0 0 1 {} {} Tm ", rg(*colour), if *bold { "HelvB" } else { "Helv" }, n(*size), n(*x), n(*y)).bytes());
+        out.extend(literal(&win_ansi(text)));
+        out.extend_from_slice(b" Tj\n");
+    }
+    out.extend_from_slice(b"ET\n");
+    let font = |base: &str| {
+        let mut f = Dict::new();
+        f.set(b"Type".to_vec(), Object::name("Font"));
+        f.set(b"Subtype".to_vec(), Object::name("Type1"));
+        f.set(b"BaseFont".to_vec(), Object::name(base));
+        f.set(b"Encoding".to_vec(), Object::name("WinAnsiEncoding"));
+        Object::Dict(f)
+    };
+    let mut fonts = Dict::new();
+    fonts.set(b"HelvB".to_vec(), font("Helvetica-Bold"));
+    fonts.set(b"Helv".to_vec(), font("Helvetica"));
+    res.set(b"Font".to_vec(), Object::Dict(fonts));
+    form(rect, &out, res)
+}

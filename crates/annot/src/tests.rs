@@ -1117,6 +1117,68 @@ fn stamps_draw_their_label_and_by_line() {
     assert!(StampKind::ALL.iter().all(|k| k.size().0 >= 80.0));
 }
 
+/// A BMCE review stamp is a card: the company, every action with only the chosen one checked
+/// and in bold, the fields from its by-line (blanks where absent) and the disclaimer; it reads
+/// back by its name, and a tiny or squashed rectangle still draws without failing.
+#[test]
+fn review_stamps_draw_the_card_with_the_chosen_action_checked() {
+    let mut doc = fixture();
+    let (w, h) = StampKind::ReviewApprovedAsNoted.size();
+    let fields = "Reviewer: Ada\nDate: Oct 02, 2026\nProject No.: 2026-114\nSubmittal No.: SUB-030";
+    let shape = Shape::Stamp { rect: [100.0, 100.0, 100.0 + w, 100.0 + h], stamp: StampKind::ReviewApprovedAsNoted, by: Some(fields.into()) };
+    let i = add_annotation(
+        &mut doc,
+        &NewAnnotation { page: 0, style: Style::default_for(&shape), shape, contents: String::new(), author: "Ada".into() },
+        &Meta::default(),
+    )
+    .unwrap();
+    let ap = ap_content(&doc, &list(&doc, 0)[i]);
+    assert!(ap.contains("(BOLD MECHANICAL & CONTROLS ENT.) Tj"), "{ap}");
+    assert!(ap.contains("(SUBMITTAL REVIEW) Tj"), "{ap}");
+    for field in fields.lines() {
+        assert!(ap.contains(&format!("({field}) Tj")), "{field} in {ap}");
+    }
+    // Every action is listed; only the chosen one is in bold.
+    for action in ["No Exceptions Taken", "Approved", "Revise & Resubmit", "Rejected", "For Record Only", "Approved as Noted"] {
+        assert!(ap.contains(&format!("({action}) Tj")), "{action} in {ap}");
+    }
+    let bold_before = |label: &str| {
+        let at = ap.find(&format!("({label}) Tj")).unwrap_or(0);
+        ap.get(..at)
+            .and_then(|head| head.rfind(" Tf"))
+            .and_then(|tf| ap.get(..tf))
+            .is_some_and(|head| head.rsplit('/').next().is_some_and(|f| f.starts_with("HelvB")))
+    };
+    assert!(bold_before("Approved as Noted"), "the chosen action is bold");
+    assert!(!bold_before("Rejected"), "the others are not");
+    assert!(ap.contains("(Review is for general conformance"), "the disclaimer: {ap}");
+    assert_eq!(StampKind::from_name(StampKind::ReviewRejected.name().as_bytes()), Some(StampKind::ReviewRejected));
+    assert_ne!(StampKind::ReviewApproved.name(), StampKind::Approved.name(), "a review stamp is not the standard Approved");
+    // No by-line: blanks to fill in by hand. Squashed flat, as a resize can leave it: still drawn.
+    for (rect, by) in [([100.0, 300.0, 100.0 + w, 300.0 + h], None), ([10.0, 10.0, 400.0, 22.0], Some(fields.to_string()))] {
+        let shape = Shape::Stamp { rect, stamp: StampKind::ReviewRejected, by };
+        let j = add_annotation(
+            &mut doc,
+            &NewAnnotation { page: 0, style: Style::default_for(&shape), shape, contents: String::new(), author: "Ada".into() },
+            &Meta::default(),
+        )
+        .unwrap();
+        let ap = ap_content(&doc, &list(&doc, 0)[j]);
+        assert!(ap.contains("(Rejected) Tj"), "{ap}");
+    }
+    // A fifth line is the company's own disclaimer, drawn instead of the built-in one.
+    let own = format!("{fields}\nBMCE review covers general conformance only.");
+    let shape = Shape::Stamp { rect: [100.0, 500.0, 100.0 + w, 500.0 + h], stamp: StampKind::ReviewApproved, by: Some(own) };
+    let k = add_annotation(
+        &mut doc,
+        &NewAnnotation { page: 0, style: Style::default_for(&shape), shape, contents: String::new(), author: "Ada".into() },
+        &Meta::default(),
+    )
+    .unwrap();
+    let ap = ap_content(&doc, &list(&doc, 0)[k]);
+    assert!(ap.contains("(BMCE review covers general conformance only.) Tj") && !ap.contains("(Review is for general"), "{ap}");
+}
+
 #[test]
 fn links_are_added_edited_listed_and_removed() {
     use crate::links::{self, Highlight, LinkAction, LinkStyle, LinkZoom};

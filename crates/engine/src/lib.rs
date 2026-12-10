@@ -130,8 +130,8 @@ pub use pdfcraft_annot::appearance as annot_text;
 pub use pdfcraft_annot::links::{Highlight as LinkHighlight, LinkAction, LinkItem, LinkStyle, LinkZoom};
 pub use pdfcraft_annot::{
     Activation3d, AppearanceCache, AttachIcon, BorderShape, CALLOUT_KNEE_LINE, FillMark, LineEnding, Markup, NOTE_SIZE, NewAnnotation, NoteIcon,
-    OverlayFont, OverlayLook, Props as CommentProps, ReviewState, Rgb, Shape, Side as CalloutSide, StampGroup, StampKind, Style, callout_attach,
-    callout_knee, callout_side, rect_quad,
+    OverlayFont, OverlayLook, Props as CommentProps, REVIEW_ACTIONS, ReviewState, Rgb, Shape, Side as CalloutSide, StampGroup, StampKind, Style,
+    callout_attach, callout_knee, callout_side, rect_quad,
 };
 pub use pdfcraft_annot::{MAX_MODEL_BYTES as MAX_3D_MODEL_BYTES, ModelFormat as Model3dFormat};
 pub use pdfcraft_forms::detect;
@@ -204,6 +204,17 @@ fn display_config(config: &pdfcraft_render::RenderConfig) -> pdfcraft_render::Re
 
 /// How long a custom stamp's text line may be, in characters (#1741).
 pub const MAX_STAMP_LINE: usize = 200;
+
+/// The custom document properties a BMCE review stamp's project and submittal numbers are saved
+/// in, so they travel with the PDF (Document Properties ▸ Custom).
+pub const REVIEW_PROJECT_KEY: &str = "BMCEProjectNo";
+pub const REVIEW_SUBMITTAL_KEY: &str = "BMCESubmittalNo";
+
+/// How long a review stamp's disclaimer may be, in characters.
+pub const MAX_REVIEW_DISCLAIMER: usize = 600;
+
+/// The review stamp's disclaimer when none is set.
+pub use pdfcraft_annot::REVIEW_DISCLAIMER;
 
 #[cfg(test)]
 mod document_actions_tests;

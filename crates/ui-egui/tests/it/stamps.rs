@@ -41,6 +41,53 @@ fn choosing_and_placing_stamps() {
     assert_eq!(s.quick_tool, QuickTool::Select, "back to selecting after one stamp");
 }
 
+/// A BMCE review stamp placed from the palette carries the numbers typed there and saves them in
+/// the document's own properties, together with the stamp as one undo step; the palette reads
+/// them back from the document.
+#[test]
+fn review_stamps_save_their_numbers_in_the_document() {
+    let mut h = Harness::builder().with_size(egui::vec2(1400.0, 900.0)).build_eframe(|cc| {
+        crate::support::install_runtime(&cc.egui_ctx);
+        {
+            let mut app = crate::control::new_app();
+            app.set_option(&egui::Context::default(), "language", "en").unwrap();
+            app.open_bytes(&egui::Context::default(), "form.pdf", None, include_bytes!("../data/form.pdf").to_vec()).unwrap();
+            app.set_option(&egui::Context::default(), "zoom", "150").unwrap();
+            app
+        }
+    });
+    h.run_steps(6);
+    assert!(h.execute("comment.stamp"));
+    h.run_steps(2);
+    // The palette has read this document's (empty) numbers; now type them in.
+    h.state_mut().review_project = "2026-114".into();
+    h.state_mut().review_submittal = "SUB-030".into();
+    h.get_by_label("APPROVED AS NOTED (BMCE review)").click();
+    h.run_steps(2);
+    assert_eq!(h.state().quick_tool, QuickTool::Stamp(pdfcraft_engine::StampKind::ReviewApprovedAsNoted));
+    let p = {
+        let r = h.state().views[0].page_screen_rect(0).unwrap();
+        r.min + egui::vec2(r.width() * 0.5, r.height() * 0.5)
+    };
+    h.hover_at(p);
+    h.run_steps(1);
+    h.drag_at(p);
+    h.run_steps(1);
+    h.drop_at(p);
+    h.run_steps(4);
+    let info = |h: &Harness<'static, pdfcraft_ui_egui::PdfCraftApp>| {
+        let s = h.state();
+        let doc = s.session.get(s.views[0].id).unwrap();
+        let stamps = doc.info.annotations.iter().filter(|a| a.subtype == "Stamp").count();
+        (stamps, doc.info_value(pdfcraft_engine::REVIEW_PROJECT_KEY), doc.info_value(pdfcraft_engine::REVIEW_SUBMITTAL_KEY))
+    };
+    assert_eq!(info(&h), (1, Some("2026-114".into()), Some("SUB-030".into())));
+    // One undo takes back the stamp and the numbers together.
+    h.execute("edit.undo");
+    h.run_steps(2);
+    assert_eq!(info(&h), (0, None, None));
+}
+
 #[test]
 fn natural_image_stamps_keep_displayed_bounds_on_rotated_pages() {
     for degrees in [0, 90, 180, 270] {
